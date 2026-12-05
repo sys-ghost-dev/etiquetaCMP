@@ -1146,7 +1146,7 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 .serra-row{display:grid;min-height:0;border-bottom:.2mm solid #111}
 .serra-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .serra-two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.serra-planner{grid-template-columns:minmax(0,74%) minmax(0,26%)}
+.serra-planner{grid-template-columns:minmax(0,56%) minmax(0,44%)}
 .serra-cell{min-width:0;min-height:0;border-right:.2mm solid #111;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;padding:.45mm .95mm}
 .serra-cell:last-child{border-right:0}
 .serra-cell .serra-fit{max-height:100%;line-height:1.12;font-size:8pt;overflow-wrap:anywhere;white-space:pre-line;overflow:hidden}
@@ -1163,6 +1163,79 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 @media(max-width:420px){.serra-editor-fields{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.serra-editor,.serra-editor *{animation:none!important;transition:none!important}}
 @media print{.serra-editor{display:none!important}}
+</style>
+<style id="nexo-producao-ui">
+@media screen{
+  html[data-theme="light"]{--ge-page:#eef2f7;--ge-panel:#fff;--ge-elevated:#f4f6fb;--ge-text:#16213a;--ge-muted:#536482;--ge-line:#d7dfeb;--ge-primary:#294bb2;--ge-primary-dark:#2848a5;--ge-glow:#e7eefe;color-scheme:light}
+  html[data-theme="dark"]{--ge-page:#101728;--ge-panel:#1a2438;--ge-elevated:#222e48;--ge-text:#edf2fc;--ge-muted:#b4c0da;--ge-line:#344461;--ge-primary:#a9bfff;--ge-primary-dark:#2d50a9;--ge-glow:#263960;color-scheme:dark}
+  html:root{--ge-gold:#e0a442}
+  body.ge-body{background:var(--ge-page)!important;color:var(--ge-text)!important;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  .ge-topbar{background:#15213b!important;border-color:#35405e!important;box-shadow:none!important}
+  .ge-topbar .ge-identity-copy strong,.ge-topbar .ge-identity-copy strong span,.ge-topbar .ge-icon-button{color:#f4f7ff!important}
+  .ge-topbar .ge-identity-copy small{color:#c2d1ef!important}
+  .ge-topbar .ge-icon-button{background:#253453!important;border-color:#435578!important}
+  .ge-topbar-inner{max-width:1600px!important;margin:auto!important}
+  .ge-app{display:block!important;max-width:1600px!important;margin:auto!important}
+  .ge-main{padding:24px clamp(14px,3vw,42px) 24px!important}
+  .ge-rail,.ge-decor-orb,.ge-section-heading,.ge-hero-art,.ge-detail-row,.ge-preview-footer,.ge-mini-card,.ge-card-head .ge-overline,.ge-preview-heading .ge-overline{display:none!important}
+  .ge-hero{min-height:0!important;margin:0 0 16px!important;padding:9px 0!important;border:0!important;background:none!important;box-shadow:none!important;gap:10px!important}
+  .ge-hero:before{display:none!important}
+  .ge-hero h1{font-size:clamp(27px,3.1vw,43px)!important;letter-spacing:-.05em!important;margin:0 0 5px!important}
+  .ge-hero p{font-size:13px!important;margin:0!important}
+  .ge-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:0 0 14px!important}
+  .ge-kpi{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:9px;padding:10px 13px!important;min-height:0!important;border-radius:11px!important;background:var(--ge-panel)!important}
+  .ge-kpi:after,.ge-kpi-sub{display:none!important}
+  .ge-kpi-icon{grid-row:span 2;margin:0!important;align-self:center;background:var(--ge-glow)!important;color:var(--ge-primary)!important}
+  .ge-kpi-number,.ge-kpi-status{font-size:16px!important;margin:1px 0 0!important;min-height:0!important;line-height:1.25!important}
+  .ge-kpi:hover{transform:none!important}
+  .ge-production-grid{grid-template-columns:minmax(320px, .85fr) minmax(0,1.5fr)!important;gap:16px!important}
+  .ge-card{border-radius:14px!important;background:var(--ge-panel)!important;box-shadow:0 10px 26px #111b3511!important}
+  .ge-control-card:before{display:none!important}
+  .ge-card-head,.ge-preview-heading{padding:16px 18px!important}
+  .ge-card-head h3,.ge-preview-heading h3{margin:0 0 4px!important}
+  .ge-card-head-icon,.ge-round-icon{background:var(--ge-glow)!important}
+  .ge-control-card .ge-card-body{padding:13px!important}
+  .ge-preview-card{min-height:0!important}
+  .ge-preview-stage{min-height:400px;background:radial-gradient(circle at 1px 1px,var(--ge-line) 1px,transparent 0) 0 0/16px 16px,var(--ge-elevated)!important;border-top:1px solid var(--ge-line);padding:12px!important}
+  #v6-sheet-view{min-width:0}
+  .v6-sheet-scroll{height:auto!important;min-height:360px;max-height:min(72vh,760px)!important;box-sizing:border-box;padding:14px 6px!important}
+  .v6-paper-scale{box-shadow:0 3px 12px #14204135!important}
+  .v6-tabs{display:flex!important;flex-wrap:wrap;gap:5px!important}
+  .v6-tabs > *{flex:1 1 62px;min-height:34px!important}
+  .v6-tab[aria-selected=true]{box-shadow:none!important;background:var(--ge-glow)!important}
+  .v6-card,.v63-target-strip,.v6-queue tbody tr[data-row-id]{background:var(--ge-elevated)!important;border-color:var(--ge-line)!important}
+  .v6-queue td[data-col="actions"]{justify-content:flex-start!important;flex-wrap:wrap}
+  .v6-queue td[data-col="actions"] .vfinal-delete{color:#b53043!important}
+  html[data-theme="dark"] .v6-queue td[data-col="actions"] .vfinal-delete{color:#ffb3bd!important}
+  .v6-actions .v6-primary,.ge-btn-print,#v6-print-page{background:#3155bd!important;color:#fff!important;border-color:#3155bd!important;box-shadow:none!important}
+  #v6-print-page:disabled{opacity:.48}
+  .serra-editor,.v63-printer-dialog,.v61-tutorial-overlay dialog,.nexo-welcome{background:var(--ge-panel)!important;color:var(--ge-text)!important;border-color:var(--ge-line)!important}
+  .serra-editor :is(p,label){color:var(--ge-muted)!important}
+  .serra-editor :is(input,textarea,select),.v6-toolbar input,.v6-toolbar select{background:var(--ge-elevated)!important;color:var(--ge-text)!important;border:1px solid var(--ge-line)!important;border-radius:7px;padding:6px;min-height:32px}
+  .v6-toolbar{padding:9px 12px!important;gap:6px!important}
+  .v6-page-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .v6-page-controls label{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--ge-muted)}
+  #v6-page-number-input{width:5ch;text-align:center}
+  .v6-sheet-scroll{align-items:flex-start!important}.v6-paper-shell{width:max-content!important;min-width:100%}
+  .v6-queue-filter{margin:6px 0 9px}
+  .ge-footer{padding-top:13px!important}
+  :where(button,select,input,a):focus-visible{outline:2px solid #6788ec!important;outline-offset:2px}
+  @media(max-width:900px){.ge-production-grid{grid-template-columns:1fr!important}.ge-workspace{grid-row:1}.ge-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ge-topbar .ge-version{display:none!important}}
+  @media(max-width:520px){.ge-main{padding:13px 10px!important}.ge-kpi{padding:8px!important}.ge-kpi-icon{display:none!important}.ge-kpi{display:block!important}.ge-preview-stage{min-height:265px!important}.v6-sheet-scroll{min-height:230px}.ge-topbar .nexo-experience-text,#ge-operator-label{display:none!important}}
+}
+</style>
+<style id="nexo-placa-folha">
+.v6-unit.v6-full-sign{border:.6mm solid #111827!important;background:#fff!important;color:#111827!important;border-radius:0!important}
+.v6-unit .full-sign-face{display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto;gap:0!important;padding:0!important;width:100%;height:100%;background:#fff!important;color:#111827!important;font-family:Arial,sans-serif}
+.full-sign-head{display:flex;justify-content:space-between;align-items:center;gap:4mm;padding:3.5mm 5mm;border-bottom:.55mm solid #111827;font-weight:800;font-size:14pt}
+.full-sign-head.has-stripes{border-top:3.2mm solid #111827;border-image:repeating-linear-gradient(45deg,#111827 0 5mm,#f4c440 5mm 10mm) 1}
+.full-sign-head span{font-size:.76em;white-space:nowrap}
+.full-sign-id{display:flex;justify-content:space-between;gap:3mm;flex-wrap:wrap;padding:3mm 5mm;border-bottom:.35mm solid #77849b;font-size:14pt}
+.full-sign-description{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:2mm;padding:3.8mm 5mm;overflow:hidden}
+.full-sign-description b{font-size:11pt;letter-spacing:.08em}
+.full-sign-description .v6-autofit{font-weight:800;line-height:1.1;font-size:36pt;overflow:hidden;white-space:pre-line}
+.full-sign-footer{display:flex;justify-content:space-between;gap:2mm;flex-wrap:wrap;border-top:.35mm solid #77849b;padding:3mm 5mm;font-size:10pt;line-height:1.25}
+.full-sign-footer span{overflow-wrap:anywhere}
 </style>
 </head>
 <body class="ge-body">
@@ -1190,7 +1263,7 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 <div class="ge-topbar-inner">
 <div class="ge-identity">
 <div aria-hidden="true" class="ge-symbol nexo-brand-symbol"><img alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23102820%22%2F%3E%3Cpath%20d%3D%22M16%2014h24l9%209v25a5%205%200%200%201-5%205H19a5%205%200%200%201-5-5V19a5%205%200%200%201%205-5%22%20fill%3D%22%23ecfff7%22%2F%3E%3Cpath%20d%3D%22M40%2014v9h9%22%20fill%3D%22%23bba0f2%22%2F%3E%3Cpath%20d%3D%22M23%2030h16M23%2035h11%22%20stroke%3D%22%230d5946%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23%2041v6m4-6v6m4-6v6m4-6v6m4-6v6%22%20stroke%3D%22%230d5946%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E"/></div>
-<div class="ge-identity-copy"><strong>NEXO <span>STUDIO</span></strong><small>ETIQUETAS &amp; PLACAS <b>•</b> CENTRAL CRIATIVA</small></div>
+<div class="ge-identity-copy"><strong>NEXO <span>STUDIO</span></strong><small>ETIQUETAS E PLACAS</small></div>
 </div>
 <div class="ge-top-actions">
 <div class="ge-version"><span class="ge-pulse"></span><span>Sistema local <b>v6.9 · Enterprise</b></span></div>
@@ -1207,8 +1280,7 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 </aside>
 <main class="ge-main" id="ge-production">
 <section aria-labelledby="ge-headline" class="ge-hero">
-<div class="ge-hero-left"><div class="ge-hero-overline"><span class="ge-overline-dash"></span> CENTRAL DE IDENTIFICAÇÃO DE MATERIAIS</div><h1 id="ge-headline">A sua operação,<br/><em>mais inteligente.</em></h1><p>Prepare etiquetas com precisão, confira cada detalhe e envie seus lotes para impressão com uma experiência mais fluida e profissional.</p><div class="ge-hero-meta"><span><svg><use href="#i-check"></use></svg> Importação CSV</span><span><svg><use href="#i-check"></use></svg> Power Apps</span><span><svg><use href="#i-check"></use></svg> QR Code local</span></div></div>
-<div aria-hidden="true" class="ge-hero-art"><div class="ge-orbit ge-orbit-1"></div><div class="ge-orbit ge-orbit-2"></div><div class="ge-hero-sticker"><div class="ge-faux-qr"><span>◈</span><span>▦</span><span>◈</span><span>▥</span></div><div class="ge-sticker-lines"><i></i><i></i><i></i></div><b>NEXO / STUDIO</b></div><div class="ge-hero-art-caption">IDENTIFIQUE · CONFIRA · IMPRIMA</div></div>
+<div class="ge-hero-left"><h1 id="ge-headline">Etiquetas e placas</h1><p>Revise os materiais do Power Apps e prepare a impressão do lote.</p></div>
 </section>
 <div class="ge-section-heading"><div><div class="ge-overline">VISÃO GERAL · EM TEMPO REAL</div><h2>Visão da produção</h2></div><div class="ge-live"><span class="ge-pulse"></span> AMBIENTE PRONTO</div></div>
 <section aria-label="Indicadores do lote" class="ge-kpis">
@@ -1219,7 +1291,7 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 </section>
 <div class="ge-production-grid">
 <aside class="ge-controls" id="ge-tools">
-<div class="ge-card ge-control-card"><div class="ge-card-head"><div><div class="ge-overline">01 / PREPARAÇÃO</div><h3>Central de controle</h3><p>Dados, layout e impressão em um só lugar.</p></div><div class="ge-card-head-icon"><svg><use href="#i-sliders"></use></svg></div></div>
+<div class="ge-card ge-control-card"><div class="ge-card-head"><div><div class="ge-overline"></div><h3>Fila e configurações</h3><p>Revise os materiais e escolha o papel.</p></div><div class="ge-card-head-icon"><svg><use href="#i-sliders"></use></svg></div></div>
 <div class="ge-card-body">
 <div class="ge-input-label">GERENCIAMENTO DO LOTE</div>
 <button class="ge-btn ge-btn-primary ge-btn-wide" id="importar" type="button"><svg><use href="#i-upload"></use></svg>Importar planilha CSV <span class="ge-btn-end">↗</span></button>
@@ -1287,9 +1359,9 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 <div class="ge-card ge-mini-card"><div class="ge-mini-icon"><svg><use href="#i-spark"></use></svg></div><div><strong>Configurações pessoais</strong><p>Tema, densidade, tamanho padrão e perfis ficam salvos neste navegador.</p><button class="ge-text-button" id="ge-configure-button" type="button">Personalizar experiência <span>→</span></button></div></div>
 </aside>
 <section aria-label="Pré-visualização de etiquetas" class="ge-workspace" id="ge-preview-block">
-<div class="ge-card ge-preview-card"><div class="ge-preview-heading"><div><div class="ge-overline">02 / ALMOXARIFADO DIGITAL · PRÉVIA FIXA</div><h3>Estúdio de etiquetas &amp; placas</h3><p>Prévia sempre visível: personalize, confira e imprima em tempo real — mesmo sem Power Apps.</p></div><span class="ge-count-chip" id="total">0 etiquetas</span></div>
+<div class="ge-card ge-preview-card"><div class="ge-preview-heading"><div><div class="ge-overline"></div><h3>Prévia de impressão</h3><p>Confira o conteúdo e as dimensões antes de imprimir.</p></div><span class="ge-count-chip" id="total">0 etiquetas</span></div>
 <div class="ge-preview-toolbar"><div class="ge-preview-toolbar-left"><div class="ge-round-icon"><svg><use href="#i-tag"></use></svg></div><div><strong>Estação de identificação · Almoxarifado</strong><small>Etiquetas e placas com conferência visual contínua</small></div></div><div class="ge-zoom"><label for="ge-zoom-range">Zoom</label><input aria-label="Zoom da prévia" id="ge-zoom-range" max="130" min="60" step="10" type="range" value="100"/><output id="ge-zoom-value">100%</output></div></div>
-<div class="ge-preview-stage"><div class="ge-empty empty" id="vazio"><div class="ge-empty-mark"><svg><use href="#i-tag"></use></svg></div><strong>Seu lote começa aqui</strong><p>Crie uma placa manualmente, importe CSV ou receba dados do Power Apps. Nenhuma configuração de impressão será alterada automaticamente.</p><div class="ge-empty-hint">PRONTO PARA RECEBER MATERIAIS</div></div><div class="preview ge-preview" hidden="" id="previa"><div class="labels" id="etiquetas"></div></div></div>
+<div class="ge-preview-stage"><div class="ge-empty empty" id="vazio"><div class="ge-empty-mark"><svg><use href="#i-tag"></use></svg></div><strong>Seu lote começa aqui</strong><p>Envie um lote pelo Power Apps, importe um CSV ou adicione materiais na fila.</p><div class="ge-empty-hint">PRONTO PARA RECEBER MATERIAIS</div></div><div class="preview ge-preview" hidden="" id="previa"><div class="labels" id="etiquetas"></div></div></div>
 <div class="ge-preview-footer"><div><svg><use href="#i-info"></use></svg><span>QR Code no canto superior da Etiqueta Logística; SAP/PN em destaque na faixa inferior.</span></div><span>PRÉ-VISUALIZAÇÃO · NÃO É COMPROVANTE DE IMPRESSÃO</span></div>
 </div>
 <div class="ge-detail-row"><div class="ge-detail-card"><svg><use href="#i-shield"></use></svg><div><strong>Proteção do arquivo original</strong><p>Impressão isolada, mantendo o tamanho físico e sem imprimir a interface.</p></div></div><div class="ge-detail-card"><svg><use href="#i-clock"></use></svg><div><strong>Operação por etapas</strong><p>Receber → conferir → preparar impressão. O resultado físico depende da Zebra.</p></div></div></div>
@@ -2750,6 +2822,8 @@ function normalize(o){
     Pedido:textoCampo(o.ped??o.Pedido??o.PEDIDO),
     NomeFornecedor:textoCampo(o.nfor??o.NomeFornecedor??o.N_FORN),
     Projeto:textoCampo(o.proj??o.Projeto??o.PROJETO),
+    OrdemManutencao:textoCampo(o.om??o.OrdemManutencao??o.OM),
+    Classificacao:textoCampo(o.cls??o.Classificacao??o.CLASSIFICACAO),
     UnidadeMedida:textoCampo(o.um??o.UnidadeMedida??o.UND_MED),
     QuantidadeEtiquetas:Math.min(100,Math.max(1,Number(o.q??o.QuantidadeEtiquetas??o.QUANTIDADE??1)||1))
   };
@@ -3292,8 +3366,8 @@ window.NexoLegacy={normalize,parseCsv,makeLabel,linkFicha,qrSvg,uuid:cktrRandomU
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const KEY='NEXO_STUDIO_EXPERIENCE_V5';
-const BASE={color:'#3ed1af',theme:'dark',effects:true,cursor:false,glow:true};
+const KEY='NEXO_STUDIO_EXPERIENCE_V7';
+const BASE={color:'#5476db',theme:'light',effects:false,cursor:false,glow:false};
 let prefs={...BASE};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')prefs={...BASE,...saved};}catch(e){}
 const safeColor=/^#[0-9a-f]{6}$/i;
@@ -3349,12 +3423,12 @@ const $root=document.querySelector('.ge-control-card .ge-card-body');
 const legacy=document.createElement('div'); legacy.id='v6-legacy';legacy.hidden=true;
 while($root.firstChild)legacy.append($root.firstChild);
 $root.append(legacy);
-const ui=document.createElement('div');ui.innerHTML="<section class=\"v6-enterprise\" aria-label=\"Cockpit Industrial NEXO\">\n<div class=\"v6-tabs\" role=\"tablist\" aria-label=\"Módulos do estúdio\">\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"queue\" aria-selected=\"true\">2. Materiais</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"models\" aria-selected=\"false\">3. Modelos</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"paper\" aria-selected=\"false\">1. Impressora</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"station\" aria-selected=\"false\">4. Operador</button>\n</div>\n<button type=\"button\" id=\"v61-tutorial-open\" class=\"v61-help-launch\" aria-haspopup=\"dialog\">◉ Tutorial de uso <small>Aprenda a criar, conferir e imprimir</small></button>\n<div class=\"v6-pane\" data-v6-pane=\"queue\">\n<div class=\"v6-card\"><h4>Criar etiqueta ou placa</h4><p class=\"v61-hint\">Primeiro escolha a impressora. Depois crie seu material, selecione um modelo e confira a prévia.</p><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Código SAP / PN<input id=\"v6-code\" maxlength=\"120\" placeholder=\"Ex.: 13121750\"></label>\n<label class=\"v6-field\">Formato<select id=\"v6-kind\"><option value=\"etiqueta\">Etiqueta logística · com QR</option><option value=\"simples\">Etiqueta simples · sem QR</option><option value=\"placa\">Placa · sem QR</option></select></label>\n<label class=\"v6-field v6-full\">Descrição<input id=\"v6-desc\" maxlength=\"800\" placeholder=\"Identificação do material\"></label>\n\n\n<label class=\"v6-field\">Quantas unidades?<input id=\"v6-qty\" type=\"number\" min=\"1\" max=\"500\" value=\"1\"></label>\n<label class=\"v6-field\">Modelo de etiqueta / placa<select id=\"v6-new-model\"></select></label><details class=\"v61-optional v6-full\"><summary>+ Informações adicionais (opcional)</summary><div class=\"v61-extra-grid\"><label class=\"v6-field\">Endereço / Local<input id=\"v6-local\" maxlength=\"120\" placeholder=\"Somente se informado\"></label><label class=\"v6-field\">Planejador / Responsável<input id=\"v6-planner\" maxlength=\"100\" placeholder=\"Informação interna do QR\"></label><label class=\"v6-field\">Tipo de código<select id=\"v6-code-type\"><option value=\"SAP\">Código SAP</option><option value=\"PN\">Part Number (PN)</option></select></label></div><p class=\"v61-hint\">Endereço só é impresso quando informado. O planejador é incluído somente no QR da Etiqueta Logística.</p></details>\n</div><div class=\"v6-actions\"><button class=\"v6-primary\" type=\"button\" id=\"v6-add\">+ Adicionar à fila</button><button type=\"button\" id=\"v6-import-csv\">Importar CSV(s)</button><button type=\"button\" id=\"v6-project-open\">Abrir projeto JSON</button></div>\n<input type=\"file\" id=\"v6-files\" accept=\".csv,text/csv\" multiple hidden><input type=\"file\" id=\"v6-project-file\" accept=\".json,application/json\" hidden>\n<p class=\"v6-caption\">Cada arquivo importado acrescenta registros à fila. O material enviado via <b>#dados=</b> também entra aqui, sem substituir os anteriores.</p></div>\n<details class=\"v6-card v61-accordion\"><summary>Gerar códigos em sequência <span>opcional</span></summary><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Prefixo<input id=\"v6-series-prefix\" value=\"PRAT-\" maxlength=\"30\"></label>\n<label class=\"v6-field\">Preenchimento (dígitos)<input id=\"v6-series-digits\" type=\"number\" min=\"1\" max=\"10\" value=\"3\"></label>\n<label class=\"v6-field\">De<input id=\"v6-series-start\" type=\"number\" value=\"1\"></label>\n<label class=\"v6-field\">Até<input id=\"v6-series-end\" type=\"number\" value=\"50\"></label>\n<label class=\"v6-field\">Passo<input id=\"v6-series-step\" type=\"number\" min=\"1\" value=\"1\"></label>\n<label class=\"v6-field\">Descrição<input id=\"v6-series-desc\" maxlength=\"150\" value=\"ENDEREÇAMENTO DE ESTOQUE\"></label>\n</div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-sequence\">Adicionar sequência à fila</button></div></details>\n<div class=\"v6-card\"><h4>Materiais na fila <span id=\"v6-count\" style=\"color:var(--ge-primary)\">0</span></h4><div class=\"v6-table-wrap\"><table class=\"v6-queue\"><thead><tr><th>Material</th><th>Modelo</th><th>Quantidade</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody id=\"v6-queue-body\"><tr><td colspan=\"5\">Fila vazia.</td></tr></tbody></table></div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-clear\">Esvaziar fila</button><button type=\"button\" id=\"v6-zip\">Salvar lote (.ZIP)</button><button type=\"button\" id=\"v6-audit-csv\">Lista de códigos (.CSV)</button></div></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"models\" hidden>\n<div class=\"v6-card\"><h4>Modelos físicos · QR exclusivo da Etiqueta Logística</h4><label class=\"v6-field\">Modelo padrão para novos materiais<select id=\"v6-default-model\"></select></label><p class=\"v6-caption\">Escolha um modelo e altere os tamanhos de cada item na fila. Somente a Etiqueta Logística possui QR. O planejador nunca aparece impresso.</p></div>\n<div class=\"v6-card\"><h4>Modelo livre · Mostrar ou ocultar elementos</h4><div class=\"v6-formgrid\" id=\"v6-blueprint\">\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"header\" checked> Cabeçalho</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"logo\" checked> Logo institucional (opcional)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"qr\"> QR Code (exclusivo Logística)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"barcode\" checked> Code-128</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"address\" checked> Endereço</label>\n\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"datetime\" checked> Data / hora</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"border\" checked> Borda</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"rounded\"> Cantos arredondados</label>\n</div><label class=\"v6-field\" style=\"margin-top:9px\">Setor / Status<select id=\"v6-status\"><option>APROVADO</option><option>INSPEÇÃO</option><option>DEVOLUÇÃO / FDM</option><option>URGENTE</option></select></label>\n<label class=\"v6-field\" style=\"margin-top:9px\">Direção do endereço<select id=\"v6-direction\"><option value=\"↑\">↑ Para cima</option><option value=\"↓\">↓ Para baixo</option><option value=\"←\">← Esquerda</option><option value=\"→\">→ Direita</option></select></label></div>\n<div class=\"v6-card\"><h4>Tipografia e legibilidade</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-autofit\" checked> Auto-fit de texto por busca binária</label><p class=\"v6-caption\">O sistema alerta quando não é possível acomodar todo o texto com tamanho minimamente legível. Descrições extensas podem exigir etiqueta maior.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"paper\" hidden>\n<div class=\"v6-card\"><h4>Impressora e papel</h4><label class=\"v6-field\">Impressora<select id=\"v6-output\"><option value=\"sheet\">Lexmark / Laser · A4, A3 ou Carta</option><option value=\"roll\">Zebra ZT230 · Rolo de etiquetas</option></select></label><label class=\"v6-field\" style=\"margin-top:9px\">Papel<select id=\"v6-paper\"><option value=\"a4p\">A4 · Retrato — 210 × 297 mm</option><option value=\"a4l\">A4 · Paisagem — 297 × 210 mm</option><option value=\"a3p\">A3 · Retrato — 297 × 420 mm</option><option value=\"a3l\">A3 · Paisagem — 420 × 297 mm</option><option value=\"letterp\">Carta · Retrato — 215,9 × 279,4 mm</option><option value=\"letterl\">Carta · Paisagem — 279,4 × 215,9 mm</option></select></label>\n<div class=\"v6-formgrid\" style=\"margin-top:9px\"><label class=\"v6-field\">Margem (mm)<input id=\"v6-margin\" type=\"number\" value=\"5\" min=\"0\" max=\"30\" step=\"0.5\"></label><label class=\"v6-field\">Gap / Sangria (mm)<input id=\"v6-gap\" type=\"number\" value=\"2\" min=\"0\" max=\"15\" step=\"0.5\"></label></div>\n<div style=\"display:grid;gap:8px;margin-top:12px\"><label class=\"v6-tick\"><input id=\"v6-rotate\" type=\"checkbox\" checked> Rotação automática de 90°</label><label class=\"v6-tick\"><input id=\"v6-crop\" type=\"checkbox\" checked> Marcas de corte</label><label class=\"v6-tick\"><input id=\"v6-guillotine\" type=\"checkbox\"> Guias de guilhotina pontilhadas</label><label class=\"v6-tick\"><input id=\"v6-page-numbers\" type=\"checkbox\"> Número de página impresso</label></div>\n</div><div class=\"v6-card\"><h4>Como ficará a impressão</h4><div class=\"v6-actions\"><button type=\"button\" id=\"v6-to-grid\">Grade</button><button type=\"button\" id=\"v6-to-sheet\">Ver folha A4/A3</button><button type=\"button\" id=\"v6-mono\">Simular P&amp;B / Térmica</button></div><p class=\"v6-caption\">Zebra: impressão individual por avanço do rolo. Lexmark: várias etiquetas por folha com recorte. Se houver tamanhos diferentes no rolo, separe os trabalhos.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"station\" hidden>\n<div class=\"v6-card\"><h4>Identificação deste computador</h4><div class=\"v6-formgrid\">\n<label class=\"v6-field v6-full\">Nome da máquina / posto<input id=\"v6-machine\" maxlength=\"70\" placeholder=\"PC-ALMOX-01\"></label>\n<label class=\"v6-field v6-full\">Operador / Nome completo<input id=\"v6-operator\" maxlength=\"100\" placeholder=\"Antonio\"></label>\n<label class=\"v6-field v6-full\">Matrícula opcional<input id=\"v6-matricula\" maxlength=\"40\"></label></div>\n<div class=\"v6-actions\"><button type=\"button\" id=\"v6-station-save\" class=\"v6-primary\">Vincular estação</button><button type=\"button\" id=\"v6-station-export\">Exportar estação</button></div>\n<div id=\"v6-station-info\" class=\"v6-caption\" style=\"margin-top:10px;overflow-wrap:anywhere\"></div><p class=\"v6-caption\">A identificação é local deste navegador e não comprova a identidade do PC ou do operador. Nenhum dado é enviado externamente.</p></div>\n<div class=\"v6-card\"><h4>Auditoria impressa</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-audit-stamp\"> Incluir carimbo discreto na etiqueta</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-show-guid\" type=\"checkbox\" checked> Mostrar GUID abreviado</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-credit\" type=\"checkbox\" checked> Creator: Antonio</label></div>\n</div>\n<div id=\"v6-notice\" class=\"v6-caption\" role=\"status\" aria-live=\"polite\">Sistema offline pronto para produção.</div>\n<div class=\"v6-actions\"><button type=\"button\" class=\"v6-primary\" id=\"v6-print\" style=\"width:100%;padding:14px!important\">Imprimir fila · Abrir diálogo seguro</button></div>\n</section>\n";
+const ui=document.createElement('div');ui.innerHTML="<section class=\"v6-enterprise\" aria-label=\"Cockpit Industrial NEXO\">\n<div class=\"v6-tabs\" role=\"tablist\" aria-label=\"Módulos do estúdio\">\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"queue\" aria-selected=\"true\">Fila</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"models\" aria-selected=\"false\">Modelos</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"paper\" aria-selected=\"false\">Impressão</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"station\" aria-selected=\"false\">Operador</button>\n</div>\n<button type=\"button\" id=\"v61-tutorial-open\" class=\"v61-help-launch\" aria-haspopup=\"dialog\">◉ Tutorial de uso <small>Aprenda a criar, conferir e imprimir</small></button>\n<div class=\"v6-pane\" data-v6-pane=\"queue\">\n<div class=\"v6-card\"><h4>Materiais na fila <span id=\"v6-count\" style=\"color:var(--ge-primary)\">0</span></h4><div class=\"v6-actions\"><button type=\"button\" id=\"v6-queue-import\">Importar CSV</button><button type=\"button\" id=\"v6-export-lote\">Baixar CSV do lote</button></div><label class=\"v6-field v6-queue-filter\">Filtrar a fila<input type=\"search\" id=\"v6-queue-search\" placeholder=\"SAP, pedido, OM ou planejador\"></label><div class=\"v6-table-wrap\"><table class=\"v6-queue\"><thead><tr><th>Material</th><th>Modelo</th><th>Quantidade</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody id=\"v6-queue-body\"><tr><td colspan=\"5\">Fila vazia.</td></tr></tbody></table></div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-clear\">Esvaziar fila</button><button type=\"button\" id=\"v6-zip\">Salvar lote (.ZIP)</button><button type=\"button\" id=\"v6-audit-csv\">Lista de códigos (.CSV)</button></div></div>\n<details class=\"v6-card v61-accordion\"><summary>Adicionar material manualmente</summary><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Código SAP / PN<input id=\"v6-code\" maxlength=\"120\" placeholder=\"Ex.: 13121750\"></label>\n<label class=\"v6-field\">Formato<select id=\"v6-kind\"><option value=\"etiqueta\">Etiqueta Serra</option><option value=\"simples\">Etiqueta simples · sem QR</option><option value=\"placa\">Placa · sem QR</option></select></label>\n<label class=\"v6-field v6-full\">Descrição<input id=\"v6-desc\" maxlength=\"800\" placeholder=\"Identificação do material\"></label>\n\n\n<label class=\"v6-field\">Quantas unidades?<input id=\"v6-qty\" type=\"number\" min=\"1\" max=\"500\" value=\"1\"></label>\n<label class=\"v6-field\">Modelo de etiqueta / placa<select id=\"v6-new-model\"></select></label><details class=\"v61-optional v6-full\"><summary>+ Informações adicionais (opcional)</summary><div class=\"v61-extra-grid\"><label class=\"v6-field\">Endereço / Local<input id=\"v6-local\" maxlength=\"120\" placeholder=\"Somente se informado\"></label><label class=\"v6-field\">Planejador / Responsável<input id=\"v6-planner\" maxlength=\"100\" placeholder=\"Informação interna do QR\"></label><label class=\"v6-field\">Tipo de código<select id=\"v6-code-type\"><option value=\"SAP\">Código SAP</option><option value=\"PN\">Part Number (PN)</option></select></label></div><p class=\"v61-hint\">Endereço só é impresso quando informado. O planejador é incluído somente no QR da Etiqueta Logística.</p></details>\n</div><div class=\"v6-actions\"><button class=\"v6-primary\" type=\"button\" id=\"v6-add\">+ Adicionar à fila</button><button type=\"button\" id=\"v6-import-csv\">Importar CSV(s)</button><button type=\"button\" id=\"v6-project-open\">Abrir projeto JSON</button></div>\n<input type=\"file\" id=\"v6-files\" accept=\".csv,text/csv\" multiple hidden><input type=\"file\" id=\"v6-project-file\" accept=\".json,application/json\" hidden>\n</details>\n<details class=\"v6-card v61-accordion\"><summary>Gerar códigos em sequência <span>opcional</span></summary><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Prefixo<input id=\"v6-series-prefix\" value=\"PRAT-\" maxlength=\"30\"></label>\n<label class=\"v6-field\">Preenchimento (dígitos)<input id=\"v6-series-digits\" type=\"number\" min=\"1\" max=\"10\" value=\"3\"></label>\n<label class=\"v6-field\">De<input id=\"v6-series-start\" type=\"number\" value=\"1\"></label>\n<label class=\"v6-field\">Até<input id=\"v6-series-end\" type=\"number\" value=\"50\"></label>\n<label class=\"v6-field\">Passo<input id=\"v6-series-step\" type=\"number\" min=\"1\" value=\"1\"></label>\n<label class=\"v6-field\">Descrição<input id=\"v6-series-desc\" maxlength=\"150\" value=\"ENDEREÇAMENTO DE ESTOQUE\"></label>\n</div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-sequence\">Adicionar sequência à fila</button></div></details>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"models\" hidden>\n<div class=\"v6-card\"><h4>Modelos físicos · QR exclusivo da Etiqueta Logística</h4><label class=\"v6-field\">Modelo padrão para novos materiais<select id=\"v6-default-model\"></select></label><p class=\"v6-caption\">Escolha um modelo e altere os tamanhos de cada item na fila. Somente a Etiqueta Logística possui QR. O planejador nunca aparece impresso.</p></div>\n<div class=\"v6-card\"><h4>Modelo livre · Mostrar ou ocultar elementos</h4><div class=\"v6-formgrid\" id=\"v6-blueprint\">\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"header\" checked> Cabeçalho</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"logo\" checked> Logo institucional (opcional)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"qr\"> QR Code (exclusivo Logística)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"barcode\" checked> Code-128</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"address\" checked> Endereço</label>\n\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"datetime\" checked> Data / hora</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"border\" checked> Borda</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"rounded\"> Cantos arredondados</label>\n</div><label class=\"v6-field\" style=\"margin-top:9px\">Setor / Status<select id=\"v6-status\"><option>APROVADO</option><option>INSPEÇÃO</option><option>DEVOLUÇÃO / FDM</option><option>URGENTE</option></select></label>\n<label class=\"v6-field\" style=\"margin-top:9px\">Direção do endereço<select id=\"v6-direction\"><option value=\"↑\">↑ Para cima</option><option value=\"↓\">↓ Para baixo</option><option value=\"←\">← Esquerda</option><option value=\"→\">→ Direita</option></select></label></div>\n<div class=\"v6-card\"><h4>Tipografia e legibilidade</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-autofit\" checked> Auto-fit de texto por busca binária</label><p class=\"v6-caption\">O sistema alerta quando não é possível acomodar todo o texto com tamanho minimamente legível. Descrições extensas podem exigir etiqueta maior.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"paper\" hidden>\n<div class=\"v6-card\"><h4>Impressora e papel</h4><label class=\"v6-field\">Impressora<select id=\"v6-output\"><option value=\"sheet\">Lexmark / Laser · A4, A3 ou Carta</option><option value=\"roll\">Zebra ZT230 · Rolo de etiquetas</option></select></label><label class=\"v6-field\" style=\"margin-top:9px\">Papel<select id=\"v6-paper\"><option value=\"a4p\">A4 · Retrato — 210 × 297 mm</option><option value=\"a4l\">A4 · Paisagem — 297 × 210 mm</option><option value=\"a3p\">A3 · Retrato — 297 × 420 mm</option><option value=\"a3l\">A3 · Paisagem — 420 × 297 mm</option><option value=\"letterp\">Carta · Retrato — 215,9 × 279,4 mm</option><option value=\"letterl\">Carta · Paisagem — 279,4 × 215,9 mm</option></select></label>\n<div class=\"v6-formgrid\" style=\"margin-top:9px\"><label class=\"v6-field\">Margem (mm)<input id=\"v6-margin\" type=\"number\" value=\"5\" min=\"0\" max=\"30\" step=\"0.5\"></label><label class=\"v6-field\">Gap / Sangria (mm)<input id=\"v6-gap\" type=\"number\" value=\"2\" min=\"0\" max=\"15\" step=\"0.5\"></label></div>\n<div style=\"display:grid;gap:8px;margin-top:12px\"><label class=\"v6-tick\"><input id=\"v6-rotate\" type=\"checkbox\" checked> Rotação automática de 90°</label><label class=\"v6-tick\"><input id=\"v6-crop\" type=\"checkbox\" checked> Marcas de corte</label><label class=\"v6-tick\"><input id=\"v6-guillotine\" type=\"checkbox\"> Guias de guilhotina pontilhadas</label><label class=\"v6-tick\"><input id=\"v6-page-numbers\" type=\"checkbox\"> Número de página impresso</label></div>\n</div><div class=\"v6-card\" id=\"v6-plate-settings\"><h4>Placa de página inteira</h4>\n<label class=\"v6-tick\"><input id=\"v6-plate-stripe\" type=\"checkbox\" checked> Faixa de sinalização</label>\n<label class=\"v6-field\" style=\"margin-top:9px\">Título da placa<input id=\"v6-plate-title\" maxlength=\"46\" value=\"ATENÇÃO · SINALIZAÇÃO INDUSTRIAL\"></label>\n<p class=\"v6-caption\">Uma placa por folha, no tamanho e na orientação configurados acima.</p></div><div class=\"v6-card\"><h4>Como ficará a impressão</h4><div class=\"v6-actions\"><button type=\"button\" id=\"v6-to-grid\">Grade</button><button type=\"button\" id=\"v6-to-sheet\">Ver folha A4/A3</button><button type=\"button\" id=\"v6-mono\">Simular P&amp;B / Térmica</button></div><p class=\"v6-caption\">Zebra: impressão individual por avanço do rolo. Lexmark: várias etiquetas por folha com recorte. Se houver tamanhos diferentes no rolo, separe os trabalhos.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"station\" hidden>\n<div class=\"v6-card\"><h4>Identificação deste computador</h4><div class=\"v6-formgrid\">\n<label class=\"v6-field v6-full\">Nome da máquina / posto<input id=\"v6-machine\" maxlength=\"70\" placeholder=\"PC-ALMOX-01\"></label>\n<label class=\"v6-field v6-full\">Operador / Nome completo<input id=\"v6-operator\" maxlength=\"100\" placeholder=\"Antonio\"></label>\n<label class=\"v6-field v6-full\">Matrícula opcional<input id=\"v6-matricula\" maxlength=\"40\"></label></div>\n<div class=\"v6-actions\"><button type=\"button\" id=\"v6-station-save\" class=\"v6-primary\">Vincular estação</button><button type=\"button\" id=\"v6-station-export\">Exportar estação</button></div>\n<div id=\"v6-station-info\" class=\"v6-caption\" style=\"margin-top:10px;overflow-wrap:anywhere\"></div><p class=\"v6-caption\">A identificação é local deste navegador e não comprova a identidade do PC ou do operador. Nenhum dado é enviado externamente.</p></div>\n<div class=\"v6-card\"><h4>Auditoria impressa</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-audit-stamp\"> Incluir carimbo discreto na etiqueta</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-show-guid\" type=\"checkbox\" checked> Mostrar GUID abreviado</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-credit\" type=\"checkbox\" checked> Creator: Antonio</label></div>\n</div>\n<div id=\"v6-notice\" class=\"v6-caption\" role=\"status\" aria-live=\"polite\">Sistema offline pronto para produção.</div>\n<div class=\"v6-actions\"><button type=\"button\" class=\"v6-primary\" id=\"v6-print\" style=\"width:100%;padding:14px!important\">Imprimir lote</button></div>\n</section>\n";
 $root.append(...Array.from(ui.childNodes));
 // 6.3 · Fluxo guiado: impressora antes dos materiais.
 const v63Tabs=document.querySelector('.v6-tabs');
 const v63PaperTab=v63Tabs.querySelector('[data-v6-tab="paper"]');
-v63Tabs.prepend(v63PaperTab);
+v63Tabs.querySelector('[data-v6-tab="queue"]').after(v63PaperTab);
 const v63Head=document.createElement('div');
 v63Head.className='v63-target-strip';
 v63Head.innerHTML='<span class="v63-target-dot">●</span><div><b id="v63-target-name">Escolha a impressora</b><small id="v63-target-desc">A impressão será configurada antes de criar o lote.</small></div><button id="v63-change-printer" type="button">Trocar</button>';
@@ -3464,6 +3538,7 @@ function makeRow(i,model='classic',kind='etiqueta'){
  const k=MODEL[model]?model:'classic';return {rowId:newUid(),ID:String(i.ID||('MAN-'+newUid().slice(0,8))),CodigoSAP:String(i.CodigoSAP||''),TipoCodigo:String(i.TipoCodigo||'SAP'),Descricao:String(i.Descricao||''),Localizacao:String(i.Localizacao||''),Planejadores:String(i.Planejadores||''),ID_AREA:String(i.ID_AREA??''),
  CodigoFornecedor:String(i.CodigoFornecedor??''),NotaFiscal:String(i.NotaFiscal??''),CentroCusto:String(i.CentroCusto??''),
  Pedido:String(i.Pedido??''),NomeFornecedor:String(i.NomeFornecedor??''),Projeto:String(i.Projeto??''),
+ OrdemManutencao:String(i.OrdemManutencao??''),Classificacao:String(i.Classificacao??''),
  UnidadeMedida:String(i.UnidadeMedida??''),OrigemManual:!!i.OrigemManual,TituloManual:String(i.TituloManual||'IDENTIFICAÇÃO DE MATERIAL'),model:k,kind,copies:Math.max(1,Math.min(LIMIT_COPIES,Math.trunc(nums(i.QuantidadeEtiquetas,1)))),w:MODEL[k][1],h:MODEL[k][2],copyIds:[],createdAt:new Date().toISOString()};
 }
 function fillUUIDs(row){row.copyIds=Array.isArray(row.copyIds)?row.copyIds:[];while(row.copyIds.length<row.copies)row.copyIds.push(newUid());row.copyIds.length=row.copies;}
@@ -3474,12 +3549,17 @@ function appendRows(rows){
  const seen=new Set(queue.flatMap(r=>r.copyIds));for(const r of rows){fillUUIDs(r);r.copyIds=r.copyIds.map(old=>{let id=old;while(seen.has(id))id=newUid();seen.add(id);return id;});}queue.push(...rows);updateQueue();refresh();
 }
 function queueOptions(current){return Object.entries(MODEL).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${esc(v[0])}</option>`).join('')}
+function isPlate(row){return String(row.kind||'').startsWith('placa')||row.model==='safety';}
+function queueMatches(row,term){
+ return !term||[row.ID,row.CodigoSAP,row.Descricao,row.Pedido,row.OrdemManutencao,row.Planejadores,row.Classificacao]
+  .some(value=>String(value??'').toLocaleLowerCase('pt-BR').includes(term));
+}
 let vfinalUpdatingQueue=false;
 const serraFields=[
  ['CodigoSAP','Código SAP'], ['CodigoFornecedor','Código do fornecedor'],
  ['NotaFiscal','NF'], ['CentroCusto','Centro de custo'], ['Pedido','Pedido'],
- ['NomeFornecedor','Nome do fornecedor'], ['Projeto','Projeto'],
- ['UnidadeMedida','Unidade de medida'], ['Planejadores','Planejador'],
+ ['NomeFornecedor','Nome do fornecedor'], ['OrdemManutencao','OM'],
+ ['Classificacao','Classificação'], ['Planejadores','Planejador'],
  ['Localizacao','Endereço'], ['Descricao','Descrição']
 ];
 const serraEditor=document.createElement('dialog');
@@ -3545,8 +3625,16 @@ function updateQueue(){
  $('v6-count').textContent=`${queue.length} registros / ${totalCopies()} unidades`;
  const body=$('v6-queue-body');body.replaceChildren();
  const roll=settings.output==='roll';
- if(!queue.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="5">Fila vazia. Crie um item, importe CSV ou receba do Power Apps.</td>';body.append(tr);}
- for(const row of queue){
+ const term=$('v6-queue-search').value.trim().toLocaleLowerCase('pt-BR');
+ const visible=queue.filter(row=>queueMatches(row,term));
+ if(!visible.length){
+  const tr=document.createElement('tr');
+  const td=document.createElement('td');
+  td.colSpan=5;
+  td.textContent=queue.length?'Nenhum material encontrado no filtro.':'Fila vazia. Adicione um material ou envie pelo Power Apps.';
+  tr.append(td);body.append(tr);
+ }
+ for(const row of visible){
   const tr=document.createElement('tr');tr.dataset.rowId=row.rowId;
   tr.innerHTML=`<td data-col="material"><strong title="${esc(row.Descricao)}">${esc(row.CodigoSAP)}</strong><small>${esc(row.Descricao.slice(0,90))}</small></td><td data-col="model"><label class="vfinal-queue-label">Modelo</label><select data-edit="model" aria-label="Modelo de ${esc(row.CodigoSAP)}">${queueOptions(row.model)}</select></td><td data-col="copies"><label class="vfinal-queue-label">Unidades</label><input type="number" min="1" max="500" data-edit="copies" value="${row.copies}" aria-label="Número de cópias"></td><td data-col="size"><label class="vfinal-queue-label">Tamanho (L × A) mm</label><div class="vfinal-sizes"><input data-edit="w" type="number" min="20" max="420" step="0.1" value="${row.w}" aria-label="Largura em milímetros"><span>×</span><input data-edit="h" type="number" min="20" max="420" step="0.1" value="${row.h}" aria-label="Altura em milímetros"></div></td><td data-col="actions"><button type="button" class="v6-compact-btn" data-action="duplicate" title="Criar cópia deste material">Duplicar</button><button type="button" class="v6-compact-btn vfinal-delete" data-action="remove" title="Excluir este material">Excluir</button></td>`;
   if(row.model==='cmp'){
@@ -3561,14 +3649,15 @@ function updateQueue(){
    edit.textContent='Editar dados';
    tr.querySelector('[data-action="duplicate"]').before(edit);
   }
-  if(roll){
+  if(roll||isPlate(row)){
    const size=tr.querySelector('[data-col="size"] .vfinal-sizes');
-   if(size)size.textContent='100 × 70 mm';
+   if(size)size.textContent=isPlate(row)?'Folha inteira':'100 × 70 mm';
   }
   body.append(tr);
  }
  vfinalUpdatingQueue=false;
 }
+$('v6-queue-search').addEventListener('input',updateQueue);
 $('v6-queue-body').addEventListener('change',e=>{
  const el=e.target,tr=el.closest('tr[data-row-id]');if(!tr)return;const row=queue.find(r=>r.rowId===tr.dataset.rowId);if(!row)return;
  const key=el.dataset.edit;
@@ -3633,6 +3722,15 @@ $('v6-project-file').addEventListener('change',async e=>{
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function auditRows(){queue.forEach(fillUUIDs);const hdr=['GUID','CODIGO','DESCRICAO','MODELO','LARGURA_MM','ALTURA_MM','ESTACAO','OPERADOR','GERADO_EM','TIPO'];const rows=[hdr];for(const row of queue)for(const uid of row.copyIds)rows.push([uid,row.CodigoSAP,row.Descricao,row.model,row.w,row.h,stationLabel(),station.operator,row.createdAt,row.kind]);return rows;}
 function csvRows(rows){return '\uFEFF'+rows.map(r=>r.map(s=>'"'+String(s??'').replace(/"/g,'""')+'"').join(';')).join('\r\n')}
+$('v6-queue-import').onclick=()=>$('v6-files').click();
+$('v6-export-lote').onclick=()=>{
+ if(!queue.length){notify('A fila está vazia. Adicione materiais antes de exportar.',true);return;}
+ const headers=['ID','CODIGO_SAP','TIPO_CODIGO','DESCRICAO','ID_AREA','COD_FORN','PEDIDO','OM','CLASSIFICACAO','PLANEJADORES','LOCALIZACAO','QUANTIDADE'];
+ const safeCsv=value=>typeof value==='string'&&/^[\s]*[=+\-@]/.test(value)?"'"+value:value;
+ const records=queue.map(row=>[row.ID,row.CodigoSAP,row.TipoCodigo,row.Descricao,row.ID_AREA,row.CodigoFornecedor,
+  row.Pedido,row.OrdemManutencao,row.Classificacao,row.Planejadores,row.Localizacao,row.copies].map(safeCsv));
+ download('NEXO-lote.csv',csvRows([headers,...records]),'text/csv;charset=utf-8');
+};
 $('v6-audit-csv').addEventListener('click',()=>download('NEXO-auditoria-GUIDs.csv',csvRows(auditRows()),'text/csv;charset=utf-8'));
 $('v6-zip').addEventListener('click',async()=>{
  try{if(!queue.length)throw Error('Fila vazia.');if(typeof JSZip!=='function')throw Error('JSZip embutido indisponível.');const zip=new JSZip();zip.file('auditoria.csv',csvRows(auditRows()));zip.file('projeto-nexo-v6.json',JSON.stringify(project(),null,2));
@@ -3643,7 +3741,23 @@ $('v6-zip').addEventListener('click',async()=>{
 });
 for(const [id,key] of [['v6-default-model','model'],['v6-status','status'],['v6-direction','direction']])$(id).addEventListener('change',()=>{if(key==='status'||key==='direction')settings[key]=$(id).value;refresh()});
 for(const el of document.querySelectorAll('#v6-blueprint [data-block]'))el.addEventListener('change',()=>{blueprint[el.dataset.block]=el.checked;refresh()});
-function paperSettings(){settings.output=$('v6-output').value;settings.paper=$('v6-paper').value;settings.margin=nums($('v6-margin').value,5);settings.gap=nums($('v6-gap').value,2);settings.rotate=$('v6-rotate').checked;settings.crop=$('v6-crop').checked;settings.guillotine=$('v6-guillotine').checked;settings.numbers=$('v6-page-numbers').checked;settings.autoFit=$('v6-autofit').checked;settings.audit=$('v6-audit-stamp').checked;settings.guid=$('v6-show-guid').checked;settings.credit=$('v6-credit').checked;}
+const plateSettingsKey='NEXO_PLATE_PREFERENCES';
+let savedPlate={};
+try{savedPlate=JSON.parse(storage.get(plateSettingsKey)||'{}')??{};}catch{}
+$('v6-plate-stripe').checked=savedPlate.stripe!==false;
+if(typeof savedPlate.title==='string'&&savedPlate.title.trim())$('v6-plate-title').value=savedPlate.title.slice(0,46);
+function syncPlatePreferences(){
+ settings.plateStripe=$('v6-plate-stripe').checked;
+ settings.plateTitle=$('v6-plate-title').value.trim()||'ATENÇÃO · SINALIZAÇÃO INDUSTRIAL';
+}
+for(const id of ['v6-plate-stripe','v6-plate-title']){
+ $(id).addEventListener('change',()=>{
+  syncPlatePreferences();
+  storage.set(plateSettingsKey,JSON.stringify({stripe:settings.plateStripe,title:settings.plateTitle}));
+  refresh();
+ });
+}
+function paperSettings(){syncPlatePreferences();settings.output=$('v6-output').value;settings.paper=$('v6-paper').value;settings.margin=nums($('v6-margin').value,5);settings.gap=nums($('v6-gap').value,2);settings.rotate=$('v6-rotate').checked;settings.crop=$('v6-crop').checked;settings.guillotine=$('v6-guillotine').checked;settings.numbers=$('v6-page-numbers').checked;settings.autoFit=$('v6-autofit').checked;settings.audit=$('v6-audit-stamp').checked;settings.guid=$('v6-show-guid').checked;settings.credit=$('v6-credit').checked;}
 for(const id of ['v6-margin','v6-gap','v6-rotate','v6-crop','v6-guillotine','v6-page-numbers','v6-autofit','v6-audit-stamp','v6-show-guid','v6-credit'])$(id).addEventListener('change',()=>{paperSettings();refresh()});
 paperSettings();
 const CODE128="212222|222122|222221|121223|121322|131222|122213|122312|132212|221213|221312|231212|112232|122132|122231|113222|123122|123221|223211|221132|221231|213212|223112|312131|311222|321122|321221|312212|322112|322211|212123|212321|232121|111323|131123|131321|112313|132113|132311|211313|231113|231311|112133|112331|132131|113123|113321|133121|313121|211331|231131|213113|213311|213131|311123|311321|331121|312113|312311|332111|314111|221411|431111|111224|111422|121124|121421|141122|141221|112214|112412|122114|122411|142112|142211|241211|221114|413111|241112|134111|111242|121142|121241|114212|124112|124211|411212|421112|421211|212141|214121|412121|111143|111341|131141|114113|114311|411113|411311|113141|114131|311141|411131|211412|211214|211232|2331112".split('|');
@@ -3676,10 +3790,23 @@ function serraLabel(u,place){
   <header class="serra-title">${serraArea(u.ID_AREA)}</header>
   ${fields('serra-three',[['COD ITEM',u.OrigemManual?'':u.ID],['COD SAP',u.CodigoSAP],['COD FORN',u.CodigoFornecedor]])}
   ${fields('serra-three',[['NF',u.NotaFiscal],['CC',u.CentroCusto],['PEDIDO',u.Pedido]])}
-  ${fields('serra-two',[['N-FORN',u.NomeFornecedor],['PROJETO',u.Projeto]])}
-  ${fields('serra-planner',[['PLANEJADOR',u.Planejadores],['UND MED',u.UnidadeMedida]])}
+  ${fields('serra-two',[['N-FORN',u.NomeFornecedor],['OM',u.OrdemManutencao]])}
+  ${fields('serra-planner',[['PLANEJADOR',u.Planejadores],['CLASSIFICAÇÃO',u.Classificacao]])}
   <div class="serra-description"><b>DESCRIÇÃO:</b><div class="v6-autofit serra-fit" data-max-pt="10.5" data-min-pt="6.5">${esc(u.Descricao)}</div></div>
   <div class="serra-address serra-cell"><div class="v6-autofit serra-fit" data-max-pt="8" data-min-pt="6"><b>ENDEREÇO:</b> ${place}</div></div>
+ </div>`;
+}
+function fullSign(u,place){
+ const area=serraArea(u.ID_AREA);
+ const detail=[['ENDEREÇO',place],['PEDIDO',u.Pedido],['OM',u.OrdemManutencao],
+  ['CLASSIFICAÇÃO',u.Classificacao],['PLANEJADOR',u.Planejadores]]
+  .filter(([,value])=>value)
+  .map(([label,value])=>`<span><b>${label}:</b> ${esc(value)}</span>`).join('');
+ return `<div class="v6-face full-sign-face">
+  <header class="full-sign-head${settings.plateStripe?' has-stripes':''}"><strong>${esc(settings.plateTitle)}</strong><span>${area==='IDENTIFICAÇÃO DE MATERIAL'?'':area}</span></header>
+  <div class="full-sign-id"><span><b>CÓDIGO SAP:</b> ${esc(u.CodigoSAP||u.ID)}</span>${u.OrigemManual?'':`<span><b>ITEM:</b> ${esc(u.ID)}</span>`}</div>
+  <div class="full-sign-description"><b>DESCRIÇÃO</b><div class="v6-autofit" data-max-pt="52" data-min-pt="11">${esc(u.Descricao)}</div></div>
+  ${detail?`<footer class="full-sign-footer">${detail}</footer>`:''}
  </div>`;
 }
 function contentFor(u,qr,barcode){
@@ -3687,6 +3814,7 @@ function contentFor(u,qr,barcode){
  const localText=String(u.Localizacao??'').trim();
  const hasLocation=!!localText&&!/^(?:n[ãa]o informado|sem endere[cç]o|n\/?a|indefinido|null|undefined|[-—])$/i.test(localText);
  const place=hasLocation?esc(localText):'';
+ if(u.fullSheet&&u.model==='safety')return fullSign(u,hasLocation?localText:'');
  const q=u.model==='classic'&&qr?`<div class="v6-qr v63-logistic-qr" aria-label="QR Code de consulta logística" data-modules="${u.qrModules}">${qr}</div>`:'';
  const key=`<div class="v6-big v6-autofit" data-max-pt="20" data-min-pt="5">${code}</div>`;
  const d=`<div class="v6-desc v6-autofit" data-max-pt="${u.model==='classic'?19:u.model==='simple'?17:11}" data-min-pt="4.5">${desc}</div>`;
@@ -3725,7 +3853,7 @@ async function createUnit(u,link){
  const unit=document.createElement('article');unit.className='label v6-unit';
  unit.dataset.uuid=u.uid;unit.dataset.materialId=u.ID;unit.dataset.codigoSap=u.CodigoSAP;unit.dataset.qrModules=modules;
  unit.dataset.status=settings.status;unit.style.cssText=`--v6-w:${mm(u.w)};--v6-h:${mm(u.h)};--v6-source-h:${mm(u.h)};--v6-font:${Math.max(4,Math.min(15,Math.min(u.w/11,u.h/8))).toFixed(2)}pt;--v6-qr-mm:${mm(qrMm)};`;
- if(u.model==='safety')unit.classList.add('v6-safety');
+ if(u.model==='safety')unit.classList.add(u.fullSheet?'v6-full-sign':'v6-safety');
  if(u.model==='cmp')unit.classList.add('v6-serra');
  if(u.model==='blueprint'&&!blueprint.border)unit.classList.add('v6-no-border');
  if(u.model==='blueprint'&&blueprint.rounded)unit.classList.add('v6-rounded');
@@ -3780,9 +3908,23 @@ function computePages(){
   const {w,h}=ZEBRA_MEDIA;
   return list.map(u=>({W:w,H:h,used:w*h,items:[{u,x:0,y:0,w,h,rotated:false}]}));
  }
- const [W,H]=PAPERS[settings.paper];if(!W)throw Error('Formato de papel inválido.');
+ const paper=PAPERS[settings.paper];if(!paper)throw Error('Formato de papel inválido.');
+ const [W,H]=paper;
  if(settings.margin<0||settings.margin>=Math.min(W,H)/2||settings.gap<0||settings.gap>15)throw Error('Margem/gap incompatíveis com a folha.');
- return packSheets(list,W,H,settings.margin,settings.gap,settings.rotate);
+ const pages=[];
+ let labels=[];
+ const flushLabels=()=>{
+  if(!labels.length)return;
+  pages.push(...packSheets(labels,W,H,settings.margin,settings.gap,settings.rotate));
+  labels=[];
+ };
+ for(const u of list){
+  if(!u.fullSheet){labels.push(u);continue;}
+  flushLabels();
+  pages.push({W,H,used:u.w*u.h,fullSheet:true,items:[{u,x:settings.margin,y:settings.margin,w:u.w,h:u.h,rotated:false}]});
+ }
+ flushLabels();
+ return pages;
 }
 // Segundo empacotador: corte de guilhotina por partições sem sobreposição.
 // O motor compara o resultado do MaxRects com o do Guillotine e retém o menor lote de folhas.
@@ -3839,21 +3981,37 @@ function physicalPage(page,index,total,printing=false){
  const sheet=document.createElement('section');sheet.className='print-sheet'+(settings.output==='roll'?' v6-roll':' v6-laser');sheet.style.width=mm(page.W);sheet.style.height=mm(page.H);sheet.dataset.page=String(index+1);
  for(const entry of page.items){const place=document.createElement('div');place.className='v6-place';place.dataset.rotated=String(!!entry.rotated);place.style.cssText=`left:${mm(entry.x)};top:${mm(entry.y)};width:${mm(entry.w)};height:${mm(entry.h)};`;
   place.append(entry.u.el.cloneNode(true));
-  if(settings.guillotine&&settings.output==='sheet'){const dashed=document.createElement('div');dashed.className='v6-cut-guide';place.append(dashed);}
-  cutMarks(place,entry.w,entry.h);sheet.append(place);
+  if(!page.fullSheet&&settings.guillotine&&settings.output==='sheet'){const dashed=document.createElement('div');dashed.className='v6-cut-guide';place.append(dashed);}
+  if(!page.fullSheet)cutMarks(place,entry.w,entry.h);
+  sheet.append(place);
  }
  if(settings.numbers&&settings.output==='sheet'){const number=document.createElement('div');number.className='v6-page-number';number.style.bottom=mm(Math.max(2,settings.margin));number.style.right=mm(Math.max(2,settings.margin));number.textContent=`Folha ${index+1} de ${total}`;sheet.append(number);}
  return sheet;
 }
 let stage=$('v6-sheet-view');
 if(!stage){stage=document.createElement('div');stage.id='v6-sheet-view';stage.hidden=true;document.querySelector('.ge-preview-stage').append(stage);}
-const toolbar=document.createElement('div');toolbar.className='v6-toolbar';toolbar.style.cssText='padding:8px 14px 0;margin:0';toolbar.innerHTML='<button type="button" id="v6-preview-grid" aria-pressed="true">▦ Grade</button><button type="button" id="v6-preview-sheet" aria-pressed="false">▤ Folha real</button><button type="button" id="v6-preview-mono" aria-pressed="false">◐ Simular P&B</button><span id="v6-sheet-info" style="font-size:10px;color:var(--ge-muted);margin-left:auto">FILA OFFLINE</span>';
+const toolbar=document.createElement('div');
+toolbar.className='v6-toolbar';
+toolbar.innerHTML=`<button type="button" id="v6-preview-grid" aria-pressed="true">Grade</button>
+ <button type="button" id="v6-preview-sheet" aria-pressed="false">Página real</button>
+ <button type="button" id="v6-preview-mono" aria-pressed="false">Simular P&amp;B</button>
+ <div id="v6-page-controls" class="v6-page-controls" hidden>
+  <button type="button" id="v6-previous-page" aria-label="Página anterior">‹</button>
+  <label for="v6-page-number-input">Página <input id="v6-page-number-input" type="number" min="1" value="1"></label>
+  <span id="v6-page-total" aria-live="polite"></span>
+  <button type="button" id="v6-next-page" aria-label="Próxima página">›</button>
+  <label for="v6-sheet-zoom">Zoom <select id="v6-sheet-zoom"><option value="fit">Ajustar</option><option value=".65">65%</option><option value="1">100%</option><option value="1.3">130%</option></select></label>
+  <button type="button" id="v6-print-page">Imprimir página</button>
+ </div>
+ <span id="v6-sheet-info" class="v6-caption">Fila vazia</span>`;
+let previewPage=0;
 document.querySelector('.ge-preview-stage').before(toolbar);
 function viewUi(){
  $('v6-preview-grid').setAttribute('aria-pressed',String(view==='grid'));
  $('v6-preview-sheet').setAttribute('aria-pressed',String(view==='sheet'));
  $('v6-preview-mono').setAttribute('aria-pressed',String(mono));
  $('v6-sheet-view').hidden=view!=='sheet'||!pages.length;
+ $('v6-page-controls').hidden=view!=='sheet'||!pages.length;
  $('previa').classList.toggle('v6-off',view==='sheet');
  $('v6-sheet-view').classList.toggle('v6-mono',mono);
  $('etiquetas').classList.toggle('v6-mono',mono);
@@ -3867,20 +4025,47 @@ $('v6-to-grid').addEventListener('click',()=>{view='grid';viewUi()});
 $('v6-to-sheet').addEventListener('click',()=>{view='sheet';viewUi()});
 $('v6-mono').addEventListener('click',()=>{mono=!mono;viewUi()});
 function showSheets(){
- stage.replaceChildren();if(!pages.length)return;
+ stage.replaceChildren();
+ if(!pages.length)return;
+ previewPage=Math.min(Math.max(0,previewPage),pages.length-1);
+ const p=pages[previewPage];
+ const input=$('v6-page-number-input');
+ input.max=String(pages.length);
+ input.value=String(previewPage+1);
+ $('v6-page-total').textContent='/ '+pages.length;
+ $('v6-previous-page').disabled=previewPage===0;
+ $('v6-next-page').disabled=previewPage+1>=pages.length;
+ $('v6-print-page').disabled=!!(errors.length||renderBusy||refreshTimer);
  const scroller=document.createElement('div');scroller.className='v6-sheet-scroll';stage.append(scroller);
- // O modo folha real mantém a escala uniforme entre largura e altura, sem distorcer as dimensões.
- const width=Math.max(190,stage.clientWidth-35);const height=Math.max(230,stage.clientHeight-48);
- for(let i=0;i<Math.min(pages.length,60);i++){
-  const p=pages[i],scale=Math.max(.16,Math.min(1.15,width/(p.W*96/25.4),height/(p.H*96/25.4)));
-  const wrap=document.createElement('div');wrap.className='v6-paper-shell';wrap.style.width='100%';
-  const name=document.createElement('div');name.className='v6-paper-name';name.textContent=`${settings.output==='roll'?'Etiqueta':'Folha'} ${i+1} de ${pages.length} · ${p.W} × ${p.H} mm · ${Math.min(100,100*p.used/(p.W*p.H)).toFixed(1)}% da área`;
-  const holder=document.createElement('div');holder.className='v6-paper-scale';holder.style.width=(p.W*96/25.4*scale)+'px';holder.style.height=(p.H*96/25.4*scale)+'px';
-  const inner=physicalPage(p,i,pages.length);inner.style.transformOrigin='top left';inner.style.transform=`scale(${scale})`;holder.append(inner);wrap.append(name,holder);scroller.append(wrap);
- }
- if(pages.length>60){const more=document.createElement('p');more.className='v6-caption';more.textContent='Prévia limitada às primeiras 60 folhas para preservar o desempenho. Todas as páginas serão incluídas na impressão.';scroller.append(more);}
+ const pxPerMm=96/25.4;
+ const zoom=$('v6-sheet-zoom').value;
+ const width=Math.max(92,stage.clientWidth-30);
+ const scale=zoom==='fit'?Math.min(1.15,width/(p.W*pxPerMm)):Number(zoom);
+ const wrap=document.createElement('div');wrap.className='v6-paper-shell';
+ const name=document.createElement('div');name.className='v6-paper-name';
+ name.textContent=`${p.fullSheet?'Placa':settings.output==='roll'?'Etiqueta':'Folha'} ${previewPage+1} de ${pages.length} · ${p.W} × ${p.H} mm`;
+ const holder=document.createElement('div');holder.className='v6-paper-scale';
+ holder.style.width=(p.W*pxPerMm*scale)+'px';holder.style.height=(p.H*pxPerMm*scale)+'px';
+ const inner=physicalPage(p,previewPage,pages.length);
+ inner.style.transformOrigin='top left';inner.style.transform=`scale(${scale})`;
+ holder.append(inner);wrap.append(name,holder);scroller.append(wrap);
  if(mono)scroller.style.filter='grayscale(1) contrast(3)';
 }
+$('v6-previous-page').onclick=()=>{previewPage--;showSheets();};
+$('v6-next-page').onclick=()=>{previewPage++;showSheets();};
+$('v6-page-number-input').onchange=event=>{previewPage=Math.trunc(Number(event.target.value)||1)-1;showSheets();};
+$('v6-sheet-zoom').onchange=showSheets;
+$('v6-print-page').onclick=()=>{
+ try{makePrintDocument(previewPage);}catch(error){notify(error.message,true);}
+};
+let lastPreviewWidth=-1;
+new ResizeObserver(entries=>{
+ const width=entries[0].contentRect.width;
+ if(width!==lastPreviewWidth&&view==='sheet'&&pages.length){
+  lastPreviewWidth=width;
+  showSheets();
+ }
+}).observe(document.querySelector('.ge-preview-stage'));
 function fitBinary(card){
  if(!settings.autoFit)return 0;
  let failures=0;
@@ -3945,12 +4130,19 @@ function fitBinary(card){
 }
 function allUnits(){
  const roll=settings.output==='roll';
+ const paper=PAPERS[settings.paper];
  return queue.flatMap(row=>{
   fillUUIDs(row);
-  return row.copyIds.map(uid=>({...row,...(roll?ZEBRA_MEDIA:{}),uid}));
+  const fullSheet=!roll&&isPlate(row);
+  const dims=roll?ZEBRA_MEDIA:fullSheet&&paper?{w:Math.max(1,paper[0]-2*settings.margin),h:Math.max(1,paper[1]-2*settings.margin)}:{};
+  return row.copyIds.map(uid=>({...row,...dims,fullSheet,uid}));
  });
 }
 async function render(){
+ if(settings.output==='roll'&&queue.some(isPlate)){
+  applyPrinterChoice('sheet',settings.paper);
+  return;
+ }
  const local=++revision;renderBusy=true;errors=[];warnings=[];
  const list=allUnits();units=[];
  const root=$('etiquetas');root.replaceChildren();
@@ -3983,31 +4175,42 @@ async function render(){
   $('v6-print').disabled=!!errors.length;
   $('imprimir').disabled=!!errors.length;
  }catch(err){if(local!==revision)return;errors.push(err.message);pages=[];notify('Erro ao gerar prévia: '+err.message,true);$('v6-print').disabled=true;}
- finally{if(local===revision)renderBusy=false;}
+ finally{
+  if(local===revision){
+   renderBusy=false;
+   $('v6-print-page').disabled=!!(errors.length||!pages.length||refreshTimer);
+  }
+ }
 }
 let refreshTimer=0;
 function refresh(){
+ syncPrinterUi();
  clearTimeout(refreshTimer);
  ++revision;
- $('v6-print').disabled=true;$('imprimir').disabled=true;
+ $('v6-print').disabled=true;$('imprimir').disabled=true;$('v6-print-page').disabled=true;
  refreshTimer=setTimeout(()=>{
   refreshTimer=0;
   render().catch(e=>notify(e.message,true));
  },45);
 }
 let preparingPrint=false;
-function makePrintDocument(){
+function makePrintDocument(pageIndex=null){
  if(preparingPrint)return;
  if(refreshTimer||renderBusy)throw Error('A prévia ainda está sendo preparada.');
  if(!pages.length||errors.length)throw Error(errors.join(' | ')||'Não há páginas válidas para imprimir.');
  if(warnings.length&&!confirm(`ATENÇÃO: ${warnings.length} aviso(s) de leitura/legibilidade.\n\n${warnings.slice(0,5).join('\n')}\n\nRecomenda-se teste físico. Continuar?`))return;
- const [w,h]=settings.output==='sheet'?PAPERS[settings.paper]:[pages[0].W,pages[0].H];
+ const printPages=pageIndex===null?pages:[pages[pageIndex]].filter(Boolean);
+ if(!printPages.length)throw Error('A página selecionada não está disponível.');
+ const {W:w,H:h}=printPages[0];
  const iframe=document.createElement('iframe');iframe.title='NEXO | Impressão industrial';iframe.style.cssText=`position:fixed;width:${Math.max(800,Math.ceil(w*96/25.4))}px;height:${Math.max(800,Math.ceil(h*96/25.4))}px;left:-100000px;top:0;border:0;opacity:0;pointer-events:none`;document.body.append(iframe);
  const doc=iframe.contentDocument;
- const core=['nexo-v6-css','nexo-v61-clean-ui','nexo-v63-css','nexo-v64-shelf-logistic','nexo-v65-logistica-legibilidade','nexo-v66-part-number-fit','nexo-v67-layout-organizado','nexo-v68-shelf-precision','nexo-serra-label'].map(id=>$(id)?.textContent||'').join('\n');
+ const core=['nexo-v6-css','nexo-v61-clean-ui','nexo-v63-css','nexo-v64-shelf-logistic','nexo-v65-logistica-legibilidade','nexo-v66-part-number-fit','nexo-v67-layout-organizado','nexo-v68-shelf-precision','nexo-serra-label','nexo-placa-folha'].map(id=>$(id)?.textContent||'').join('\n');
  const extra=`@page{size:${mm(w)} ${mm(h)};margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{font-family:Arial!important} .print-sheet{display:block!important;width:var(--print-w)!important;height:var(--print-h)!important;position:relative!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important;box-shadow:none!important} .print-sheet:last-child{break-after:auto!important;page-break-after:auto!important}.print-sheet .label.v6-unit{margin:0!important;box-shadow:none!important} .v6-paper-name{display:none!important} .v6-roll .v6-unit{filter:grayscale(1) contrast(4)}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`;
  doc.open();doc.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>NEXO Enterprise · Impressão</title><style>${core}</style><style>${extra}</style></head><body></body></html>`);doc.close();
- for(let i=0;i<pages.length;i++){const node=physicalPage(pages[i],i,pages.length,true);node.style.setProperty('--print-w',mm(pages[i].W));node.style.setProperty('--print-h',mm(pages[i].H));doc.body.append(node);}
+ for(const [i,page] of printPages.entries()){
+  const node=physicalPage(page,pageIndex??i,pages.length,true);
+  node.style.setProperty('--print-w',mm(page.W));node.style.setProperty('--print-h',mm(page.H));doc.body.append(node);
+ }
  // Os tamanhos medidos na prévia são clonados; no iframe completo em mm, validar novamente antes de imprimir.
  const printRevision=revision;
  const validatePrintFit=()=>{let failures=0;for(const unit of doc.querySelectorAll('.v6-unit'))failures+=fitBinary(unit);if(failures)notify(`${failures} código(s)/campo(s) exigem revisão de legibilidade no papel.`,true);};
@@ -4033,7 +4236,7 @@ function makePrintDocument(){
  preparingPrint=true;
  const wait=setTimeout(()=>requestAnimationFrame(printFrame),1800);
  Promise.all(images).then(()=>{clearTimeout(wait);requestAnimationFrame(printFrame);});
- notify(`Imposição preparada: ${pages.length} página(s) · ${units.length} unidades. Selecione a impressora e escala 100%, sem margens adicionais.`);
+ notify(`Impressão preparada: ${printPages.length} página(s). Selecione a impressora e escala 100%, sem margens adicionais.`);
 }
 $('v6-print').addEventListener('click',()=>{try{makePrintDocument()}catch(e){notify(e.message,true)}});
 // Substitui a impressão antiga, sem retirar a biblioteca ou o parser originais.
@@ -4080,6 +4283,7 @@ function receivePowerApps(){
   appendRows(rows);
   lastHashData=raw;
   powerAppsError='';
+  if(kind==='placa'){previewPage=0;view='sheet';}
   notify(`${rows.length} item(ns) do Power Apps adicionados à fila.`);
  }catch(error){
   powerAppsError='Power Apps: '+error.message;
@@ -4108,6 +4312,8 @@ window.NexoV6={version:'6.9 CAIXAS E PLACAS',createQR:(value)=>original.qrSvg(va
 function syncModelHelpSafe(){syncModelHelp()}
 function syncPrinterUi(){
  const sheet=$('v6-output').value==='sheet';
+ $('v6-output').querySelector('[value="roll"]').disabled=queue.some(isPlate);
+ $('v6-plate-settings').hidden=!sheet;
  const paper=$('v6-paper'),paperLabel=paper.closest('label');
  paperLabel.hidden=!sheet;
  const form=paperLabel.nextElementSibling;if(form?.classList.contains('v6-formgrid'))form.hidden=!sheet;
@@ -4127,7 +4333,9 @@ function openPrinterWizard(){
  let recent={choice:'',paper:'a4p'};
  try{recent=JSON.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null')||recent}catch(e){}
  $('v63-start-paper').value=PAPERS[recent.paper]?recent.paper:'a4p';
- choosePrinter(recent.choice==='roll'||recent.choice==='sheet'?recent.choice:null);
+ const hasPlates=queue.some(isPlate);
+ v63Wizard.querySelector('[data-choice="roll"]').disabled=hasPlates;
+ choosePrinter(hasPlates?'sheet':recent.choice==='roll'||recent.choice==='sheet'?recent.choice:null);
  v63Wizard.hidden=false;
  document.body.classList.add('v63-choosing-printer');
  document.querySelector('#v63-printer-overlay .v63-printer-dialog').focus();
@@ -4144,13 +4352,14 @@ $('v63-confirm-printer').addEventListener('click',()=>{
  if(!pendingPrinter)return;
  applyPrinterChoice(pendingPrinter,$('v63-start-paper').value);
  v63Wizard.hidden=true;document.body.classList.remove('v63-choosing-printer');
- setTab('queue');$('v6-code').focus();notify(`Impressora definida: ${pendingPrinter==='roll'?'Zebra ZT230':'Lexmark / Laser'}. Crie seus materiais e confira a prévia.`);
+ setTab('queue');$('v6-queue-search').focus();notify(`Impressora definida: ${settings.output==='roll'?'Zebra ZT230':'Lexmark / Laser'}.`);
 });
 $('v63-change-printer').addEventListener('click',openPrinterWizard);
 function updatePrinter(showPhysical=false){
+ if($('v6-output').value==='roll'&&queue.some(isPlate))$('v6-output').value='sheet';
  paperSettings();syncPrinterUi();
  storage.set('NEXO_PRINTER_LAST_V63',JSON.stringify({choice:settings.output,paper:settings.paper}));
- if(queue.length&&showPhysical)view='sheet';
+ if(queue.length&&showPhysical){previewPage=0;view='sheet';}
  updateQueue();refresh();
 }
 $('v6-output').addEventListener('change',()=>updatePrinter(true));
