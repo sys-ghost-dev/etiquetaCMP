@@ -1139,6 +1139,31 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 @keyframes v68-pulse{to{box-shadow:0 0 30px #39be9355;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){#nexo-start-splash *{animation:none!important}#nexo-start-splash{transition:none!important}}
 </style>
+<style id="nexo-serra-label">
+.v6-unit.v6-serra{border:.27mm solid #111!important;border-radius:1mm!important;background:#fff!important}
+.v6-unit .v6-face.serra-face{box-sizing:border-box;display:grid!important;grid-template-rows:11% 9% 9% 12% 9% minmax(0,1fr) 8%;gap:0!important;padding:0!important;width:100%;height:100%;font:8pt/1.12 Arial,sans-serif;color:#111!important;background:#fff!important}
+.serra-title{display:grid;place-items:center;border-bottom:.2mm solid #111;font-size:13pt;font-weight:800;text-align:center}
+.serra-row{display:grid;min-height:0;border-bottom:.2mm solid #111}
+.serra-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.serra-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.serra-planner{grid-template-columns:minmax(0,74%) minmax(0,26%)}
+.serra-cell{min-width:0;min-height:0;border-right:.2mm solid #111;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;padding:.45mm .95mm}
+.serra-cell:last-child{border-right:0}
+.serra-cell .serra-fit{max-height:100%;line-height:1.12;font-size:8pt;overflow-wrap:anywhere;white-space:pre-line;overflow:hidden}
+.serra-description{padding:.8mm .95mm;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.9mm;border-bottom:.2mm solid #111;min-height:0}
+.serra-description b{font-size:9pt}.serra-description .serra-fit{font-size:10.5pt;line-height:1.15;white-space:pre-line;overflow:hidden;overflow-wrap:anywhere}
+.serra-address{border:0}
+</style>
+<style id="nexo-serra-editor-css">
+.serra-editor{width:min(560px,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:1.2rem;border:1px solid #53766d;border-radius:15px;background:#102820;color:#f1faf7;box-shadow:0 16px 60px #0008}
+.serra-editor::backdrop{background:#071813b8}.serra-editor h2{margin:0;font-size:1.3rem}.serra-editor p{margin:.3rem 0 .85rem;color:#b7d5cb;font-size:.85rem}.serra-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.serra-editor label{display:grid;gap:.24rem;color:#e6f5ef;font-size:.82rem;font-weight:650}.serra-editor input,.serra-editor textarea,.serra-editor select{width:100%;min-width:0;min-height:37px;padding:.43rem .55rem;border:1px solid #53766d;border-radius:7px;background:#0b211a;color:#f1faf7;font:inherit}
+.serra-editor .serra-wide{grid-column:1/-1}.serra-editor textarea{resize:vertical}.serra-editor footer{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}.serra-editor button:focus-visible,.serra-editor :is(input,textarea,select):focus-visible{outline:2px solid #b79df0;outline-offset:2px}
+#previa.serra-measuring{display:block!important;position:absolute!important;visibility:hidden!important;pointer-events:none!important}.serra-preview-info{display:block!important;color:var(--ge-muted,#66897e);font-size:.74rem;margin-top:.2rem}
+@media(max-width:420px){.serra-editor-fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.serra-editor,.serra-editor *{animation:none!important;transition:none!important}}
+@media print{.serra-editor{display:none!important}}
+</style>
 </head>
 <body class="ge-body">
 <svg aria-hidden="true" class="ge-icons" xmlns="http://www.w3.org/2000/svg">
@@ -2712,13 +2737,20 @@ function normalize(o){
   const resumo=recebido?normalizarResumo(recebido):resumoLegado(linhas);
   return {
     ID:textoCampo(o.i??o.ID??o.id),
-    CodigoSAP:textoCampo(o.c??o.CodigoSAP??o.CODIGO_SAP??o.sap),
+    CodigoSAP:textoCampo(o.c??o.CodigoSAP??o.CODIGO_SAP??o.sap??o.Título??o.Title),
     TipoCodigo:textoCampo(o.t??o.TipoCodigo??o.TIPO_CODIGO??'SAP').toUpperCase()==='PN'?'PN':'SAP',
     Descricao:textoCampo(o.d??o.Descricao??o.DESCRICAO??o.descricao),
-    Localizacao:textoCampo(o.l??o.Localizacao??o.LOCALIZACAO??o.localizacao),
+    Localizacao:o.x===false?'':textoCampo(o.l??o.Localizacao??o.LOCALIZACAO??o.localizacao),
     // O QR usa SOMENTE o nome do planejador; nenhum saldo ou código é serializado nele.
     Planejadores:nomesPlanejadores(o.p??o.Planejadores??o.PLANEJADORES??o.Planejador??o.PLANEJADOR??resumo?.planejadores??[]),
-    ID_AREA:textoCampo(o.a??o.ID_AREA??1),
+    ID_AREA:textoCampo(o.a??o.ID_AREA??o.IdArea),
+    CodigoFornecedor:textoCampo(o.f??o.CodigoFornecedor??o.Codigo_Fornecedor??o.COD_FORN??(/^(SAP|PN)$/i.test(textoCampo(o.t))?'':o.t)),
+    NotaFiscal:textoCampo(o.nf??o.NotaFiscal??o.NF),
+    CentroCusto:textoCampo(o.cc??o.CentroCusto??o.CC),
+    Pedido:textoCampo(o.ped??o.Pedido??o.PEDIDO),
+    NomeFornecedor:textoCampo(o.nfor??o.NomeFornecedor??o.N_FORN),
+    Projeto:textoCampo(o.proj??o.Projeto??o.PROJETO),
+    UnidadeMedida:textoCampo(o.um??o.UnidadeMedida??o.UND_MED),
     QuantidadeEtiquetas:Math.min(100,Math.max(1,Number(o.q??o.QuantidadeEtiquetas??o.QUANTIDADE??1)||1))
   };
 }
@@ -3350,6 +3382,7 @@ document.body.append(v63Wizard);
 
 const original=NexoLegacy;
 const MODEL={
+ cmp:['Etiqueta Serra · Materiais',100,70],
  classic:['Etiqueta Logística · QR Code',90,90],simple:['Etiqueta Simples · Sem QR',90,60],shelf:['Gôndola · Prateleira',100,35],
  safety:['Sinalização Industrial',150,100],asset:['Patrimônio · Código 128',70,35],
  spec:['Ficha Técnica · Engenharia',100,100],status:['Rastreabilidade · Status',80,60],
@@ -3357,11 +3390,12 @@ const MODEL={
 };
 for(const name of ['v6-new-model','v6-default-model'])for(const [key,entry] of Object.entries(MODEL))$(name).add(new Option(entry[0],key));
 function syncModelHelp(){
- const m=$('v6-new-model').value, logistic=m==='classic';
- const txt=$('v63-model-note');if(txt)txt.textContent=logistic?'Etiqueta Logística: descrição compacta, QR superior e SAP/PN gigante na parte inferior da prateleira.':'Este modelo não imprime QR Code. Ideal para placas, patrimônio e identificação simples.';
- const planner=$('v6-planner');if(planner){const label=planner.closest('label');if(label){label.hidden=!logistic;planner.disabled=!logistic;}}
+ const m=$('v6-new-model').value, logistic=m==='classic', serra=m==='cmp';
+ const txt=$('v63-model-note');if(txt)txt.textContent=logistic?'Etiqueta Logística: descrição compacta, QR superior e SAP/PN gigante na parte inferior da prateleira.':serra?'Etiqueta Serra: usa a área do material e exibe os dados enviados pelo Power Apps.':'Este modelo não imprime QR Code. Ideal para placas, patrimônio e identificação simples.';
+ const planner=$('v6-planner');if(planner){const label=planner.closest('label');if(label){label.hidden=!(logistic||serra);planner.disabled=!(logistic||serra);}}
 }
 
+const ZEBRA_MEDIA={w:100,h:70};
 const PAPERS={a4p:[210,297],a4l:[297,210],a3p:[297,420],a3l:[420,297],letterp:[215.9,279.4],letterl:[279.4,215.9]};
 const LIMIT_ROWS=500,LIMIT_COPIES=500;
 const KEY='NEXO_ENTERPRISE_STATION_V6';
@@ -3427,7 +3461,10 @@ guide.addEventListener('click',e=>{if(e.target===guide)toggleGuide(false);const 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!guide.hidden){e.preventDefault();toggleGuide(false)}},true);
 
 function makeRow(i,model='classic',kind='etiqueta'){
- const k=MODEL[model]?model:'classic';return {rowId:newUid(),ID:String(i.ID||('MAN-'+newUid().slice(0,8))),CodigoSAP:String(i.CodigoSAP||''),TipoCodigo:String(i.TipoCodigo||'SAP'),Descricao:String(i.Descricao||''),Localizacao:String(i.Localizacao||''),Planejadores:String(i.Planejadores||''),ID_AREA:String(i.ID_AREA||''),OrigemManual:!!i.OrigemManual,TituloManual:String(i.TituloManual||'IDENTIFICAÇÃO DE MATERIAL'),model:k,kind,copies:Math.max(1,Math.min(LIMIT_COPIES,Math.trunc(nums(i.QuantidadeEtiquetas,1)))),w:MODEL[k][1],h:MODEL[k][2],copyIds:[],createdAt:new Date().toISOString()};
+ const k=MODEL[model]?model:'classic';return {rowId:newUid(),ID:String(i.ID||('MAN-'+newUid().slice(0,8))),CodigoSAP:String(i.CodigoSAP||''),TipoCodigo:String(i.TipoCodigo||'SAP'),Descricao:String(i.Descricao||''),Localizacao:String(i.Localizacao||''),Planejadores:String(i.Planejadores||''),ID_AREA:String(i.ID_AREA??''),
+ CodigoFornecedor:String(i.CodigoFornecedor??''),NotaFiscal:String(i.NotaFiscal??''),CentroCusto:String(i.CentroCusto??''),
+ Pedido:String(i.Pedido??''),NomeFornecedor:String(i.NomeFornecedor??''),Projeto:String(i.Projeto??''),
+ UnidadeMedida:String(i.UnidadeMedida??''),OrigemManual:!!i.OrigemManual,TituloManual:String(i.TituloManual||'IDENTIFICAÇÃO DE MATERIAL'),model:k,kind,copies:Math.max(1,Math.min(LIMIT_COPIES,Math.trunc(nums(i.QuantidadeEtiquetas,1)))),w:MODEL[k][1],h:MODEL[k][2],copyIds:[],createdAt:new Date().toISOString()};
 }
 function fillUUIDs(row){row.copyIds=Array.isArray(row.copyIds)?row.copyIds:[];while(row.copyIds.length<row.copies)row.copyIds.push(newUid());row.copyIds.length=row.copies;}
 function totalCopies(){return queue.reduce((n,r)=>n+r.copies,0)}
@@ -3438,14 +3475,96 @@ function appendRows(rows){
 }
 function queueOptions(current){return Object.entries(MODEL).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${esc(v[0])}</option>`).join('')}
 let vfinalUpdatingQueue=false;
+const serraFields=[
+ ['CodigoSAP','Código SAP'], ['CodigoFornecedor','Código do fornecedor'],
+ ['NotaFiscal','NF'], ['CentroCusto','Centro de custo'], ['Pedido','Pedido'],
+ ['NomeFornecedor','Nome do fornecedor'], ['Projeto','Projeto'],
+ ['UnidadeMedida','Unidade de medida'], ['Planejadores','Planejador'],
+ ['Localizacao','Endereço'], ['Descricao','Descrição']
+];
+const serraEditor=document.createElement('dialog');
+serraEditor.className='serra-editor';
+serraEditor.setAttribute('aria-labelledby','serra-editor-title');
+serraEditor.innerHTML=`<form>
+ <h2 id="serra-editor-title">Dados da etiqueta Serra</h2>
+ <p>As alterações valem para este lote de impressão.</p>
+ <div class="serra-editor-fields"></div>
+ <footer><button class="ge-icon-button" type="button" data-dismiss>Cancelar</button><button class="ge-icon-button" type="submit">Salvar etiqueta</button></footer>
+</form>`;
+document.body.append(serraEditor);
+const serraForm=serraEditor.querySelector('form');
+const serraInputs=serraEditor.querySelector('.serra-editor-fields');
+let editingSerra=null;
+let serraTrigger=null;
+function editSerra(row,trigger){
+ editingSerra=row.rowId;
+ serraTrigger=trigger;
+ serraInputs.replaceChildren();
+ const area=document.createElement('p');
+ area.className='serra-wide';
+ area.textContent=serraArea(row.ID_AREA);
+ serraInputs.append(area);
+ for(const [key,title] of serraFields){
+  const label=document.createElement('label');
+  label.textContent=title;
+  const control=document.createElement(key==='Descricao'?'textarea':'input');
+  control.name=key;
+  control.value=row[key]??'';
+  if(key==='Descricao'){
+   control.rows=4;
+   label.className='serra-wide';
+  }
+  label.append(control);
+  serraInputs.append(label);
+ }
+ serraEditor.showModal();
+ serraInputs.querySelector('input').focus();
+}
+serraEditor.querySelector('[data-dismiss]').onclick=()=>serraEditor.close();
+serraEditor.addEventListener('close',()=>{
+ const rowId=editingSerra;
+ const trigger=serraTrigger?.isConnected?serraTrigger:
+  $('v6-queue-body').querySelector(`[data-row-id="${CSS.escape(rowId||'')}"] [data-action="serra"]`);
+ (trigger||$('v6-add')).focus();
+ editingSerra=null;
+ serraTrigger=null;
+});
+serraForm.addEventListener('submit',event=>{
+ event.preventDefault();
+ const row=queue.find(item=>item.rowId===editingSerra);
+ if(!row){serraEditor.close();notify('Este material não está mais na fila.',true);return;}
+ const values=new FormData(serraForm);
+ for(const [key] of serraFields)row[key]=String(values.get(key)??'').trim();
+ updateQueue();
+ refresh();
+ serraEditor.close();
+});
+
 function updateQueue(){
  if(vfinalUpdatingQueue)return;vfinalUpdatingQueue=true;
  $('v6-count').textContent=`${queue.length} registros / ${totalCopies()} unidades`;
  const body=$('v6-queue-body');body.replaceChildren();
+ const roll=settings.output==='roll';
  if(!queue.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="5">Fila vazia. Crie um item, importe CSV ou receba do Power Apps.</td>';body.append(tr);}
  for(const row of queue){
   const tr=document.createElement('tr');tr.dataset.rowId=row.rowId;
   tr.innerHTML=`<td data-col="material"><strong title="${esc(row.Descricao)}">${esc(row.CodigoSAP)}</strong><small>${esc(row.Descricao.slice(0,90))}</small></td><td data-col="model"><label class="vfinal-queue-label">Modelo</label><select data-edit="model" aria-label="Modelo de ${esc(row.CodigoSAP)}">${queueOptions(row.model)}</select></td><td data-col="copies"><label class="vfinal-queue-label">Unidades</label><input type="number" min="1" max="500" data-edit="copies" value="${row.copies}" aria-label="Número de cópias"></td><td data-col="size"><label class="vfinal-queue-label">Tamanho (L × A) mm</label><div class="vfinal-sizes"><input data-edit="w" type="number" min="20" max="420" step="0.1" value="${row.w}" aria-label="Largura em milímetros"><span>×</span><input data-edit="h" type="number" min="20" max="420" step="0.1" value="${row.h}" aria-label="Altura em milímetros"></div></td><td data-col="actions"><button type="button" class="v6-compact-btn" data-action="duplicate" title="Criar cópia deste material">Duplicar</button><button type="button" class="v6-compact-btn vfinal-delete" data-action="remove" title="Excluir este material">Excluir</button></td>`;
+  if(row.model==='cmp'){
+   const info=document.createElement('small');
+   info.className='serra-preview-info';
+   info.textContent=[serraArea(row.ID_AREA),row.Planejadores].filter(Boolean).join(' · ');
+   tr.querySelector('[data-col="material"]').append(info);
+   const edit=document.createElement('button');
+   edit.className='v6-compact-btn';
+   edit.type='button';
+   edit.dataset.action='serra';
+   edit.textContent='Editar dados';
+   tr.querySelector('[data-action="duplicate"]').before(edit);
+  }
+  if(roll){
+   const size=tr.querySelector('[data-col="size"] .vfinal-sizes');
+   if(size)size.textContent='100 × 70 mm';
+  }
   body.append(tr);
  }
  vfinalUpdatingQueue=false;
@@ -3461,6 +3580,7 @@ $('v6-queue-body').addEventListener('change',e=>{
 $('v6-queue-body').addEventListener('click',e=>{
  const btn=e.target.closest('[data-action]'),tr=btn?.closest('tr[data-row-id]');if(!tr)return;
  const idx=queue.findIndex(r=>r.rowId===tr.dataset.rowId);if(idx<0)return;
+ if(btn.dataset.action==='serra'){editSerra(queue[idx],btn);return;}
  if(btn.dataset.action==='remove')queue.splice(idx,1);
  else if(btn.dataset.action==='duplicate'){
   if(queue.length>=LIMIT_ROWS||totalCopies()+queue[idx].copies>LIMIT_COPIES){notify('Limite máximo de registros ou cópias atingido.',true);return;}
@@ -3469,7 +3589,7 @@ $('v6-queue-body').addEventListener('click',e=>{
  updateQueue();refresh();
 });
 // Formato e modelo permanecem sincronizados por padrão (podem ser alterados individualmente).
-$('v6-kind').addEventListener('change',()=>{const kind=$('v6-kind').value;$('v6-new-model').value=kind==='placa'?'safety':kind==='simples'?'simple':'classic';syncModelHelp();});
+$('v6-kind').addEventListener('change',()=>{const kind=$('v6-kind').value;$('v6-new-model').value=kind==='placa'?'safety':kind==='simples'?'simple':'cmp';syncModelHelp();});
 $('v6-new-model').addEventListener('change',syncModelHelp);
 $('v6-default-model').addEventListener('change',()=>{$('v6-new-model').value=$('v6-default-model').value;syncModelHelp();});
 $('v6-add').addEventListener('click',()=>{
@@ -3524,7 +3644,7 @@ $('v6-zip').addEventListener('click',async()=>{
 for(const [id,key] of [['v6-default-model','model'],['v6-status','status'],['v6-direction','direction']])$(id).addEventListener('change',()=>{if(key==='status'||key==='direction')settings[key]=$(id).value;refresh()});
 for(const el of document.querySelectorAll('#v6-blueprint [data-block]'))el.addEventListener('change',()=>{blueprint[el.dataset.block]=el.checked;refresh()});
 function paperSettings(){settings.output=$('v6-output').value;settings.paper=$('v6-paper').value;settings.margin=nums($('v6-margin').value,5);settings.gap=nums($('v6-gap').value,2);settings.rotate=$('v6-rotate').checked;settings.crop=$('v6-crop').checked;settings.guillotine=$('v6-guillotine').checked;settings.numbers=$('v6-page-numbers').checked;settings.autoFit=$('v6-autofit').checked;settings.audit=$('v6-audit-stamp').checked;settings.guid=$('v6-show-guid').checked;settings.credit=$('v6-credit').checked;}
-for(const id of ['v6-output','v6-paper','v6-margin','v6-gap','v6-rotate','v6-crop','v6-guillotine','v6-page-numbers','v6-autofit','v6-audit-stamp','v6-show-guid','v6-credit'])$(id).addEventListener('change',()=>{paperSettings();refresh()});
+for(const id of ['v6-margin','v6-gap','v6-rotate','v6-crop','v6-guillotine','v6-page-numbers','v6-autofit','v6-audit-stamp','v6-show-guid','v6-credit'])$(id).addEventListener('change',()=>{paperSettings();refresh()});
 paperSettings();
 const CODE128="212222|222122|222221|121223|121322|131222|122213|122312|132212|221213|221312|231212|112232|122132|122231|113222|123122|123221|223211|221132|221231|213212|223112|312131|311222|321122|321221|312212|322112|322211|212123|212321|232121|111323|131123|131321|112313|132113|132311|211313|231113|231311|112133|112331|132131|113123|113321|133121|313121|211331|231131|213113|213311|213131|311123|311321|331121|312113|312311|332111|314111|221411|431111|111224|111422|121124|121421|141122|141221|112214|112412|122114|122411|142112|142211|241211|221114|413111|241112|134111|111242|121142|121241|114212|124112|124211|411212|421112|421211|212141|214121|412121|111143|111341|131141|114113|114311|411113|411311|113141|114131|311141|411131|211412|211214|211232|2331112".split('|');
 function barcode128(value){
@@ -3545,6 +3665,23 @@ function commonFooter(u){
  const credit=settings.credit?'<span class="v6-credit">Creator: Antonio</span>':'';
  return `<div class="v6-foot">${audit||guid||'<span>IDENTIFICAÇÃO</span>'}${audit&&guid?guid:''}${credit}</div>`;
 }
+function serraArea(id){
+ const area=String(id??'').trim();
+ return area==='1'?'SERRA NORTE':area==='5'?'SERRA SUL':'IDENTIFICAÇÃO DE MATERIAL';
+}
+function serraLabel(u,place){
+ const cell=(label,value)=>`<div class="serra-cell"><div class="v6-autofit serra-fit" data-max-pt="8" data-min-pt="6"><b>${label}:</b>${value?' '+esc(value):''}</div></div>`;
+ const fields=(layout,entries)=>`<div class="serra-row ${layout}">${entries.map(([label,value])=>cell(label,value)).join('')}</div>`;
+ return `<div class="v6-face serra-face">
+  <header class="serra-title">${serraArea(u.ID_AREA)}</header>
+  ${fields('serra-three',[['COD ITEM',u.OrigemManual?'':u.ID],['COD SAP',u.CodigoSAP],['COD FORN',u.CodigoFornecedor]])}
+  ${fields('serra-three',[['NF',u.NotaFiscal],['CC',u.CentroCusto],['PEDIDO',u.Pedido]])}
+  ${fields('serra-two',[['N-FORN',u.NomeFornecedor],['PROJETO',u.Projeto]])}
+  ${fields('serra-planner',[['PLANEJADOR',u.Planejadores],['UND MED',u.UnidadeMedida]])}
+  <div class="serra-description"><b>DESCRIÇÃO:</b><div class="v6-autofit serra-fit" data-max-pt="10.5" data-min-pt="6.5">${esc(u.Descricao)}</div></div>
+  <div class="serra-address serra-cell"><div class="v6-autofit serra-fit" data-max-pt="8" data-min-pt="6"><b>ENDEREÇO:</b> ${place}</div></div>
+ </div>`;
+}
 function contentFor(u,qr,barcode){
  const code=esc(u.CodigoSAP||'SEM CÓDIGO'),desc=esc(u.Descricao||'SEM DESCRIÇÃO'),title=esc(u.TituloManual||'IDENTIFICAÇÃO DE MATERIAL');
  const localText=String(u.Localizacao??'').trim();
@@ -3557,6 +3694,7 @@ function contentFor(u,qr,barcode){
  const loc=hasLocation?`<div class="v6-small v61-location"><b>ENDEREÇO:</b> ${place}</div>`:'';
  const date=`<div class="v6-small">${new Date(u.createdAt).toLocaleString('pt-BR')}</div>`;
  switch(u.model){
+ case 'cmp':return serraLabel(u,place);
  case 'classic':{
   const codeType=String(u.TipoCodigo||'SAP').toUpperCase()==='PN'?'PART NUMBER (PN)':'CÓDIGO SAP';
   const compactDesc=`<div class="v64-description v6-autofit" data-max-pt="10.5" data-min-pt="7">${desc}</div>`;
@@ -3588,6 +3726,7 @@ async function createUnit(u,link){
  unit.dataset.uuid=u.uid;unit.dataset.materialId=u.ID;unit.dataset.codigoSap=u.CodigoSAP;unit.dataset.qrModules=modules;
  unit.dataset.status=settings.status;unit.style.cssText=`--v6-w:${mm(u.w)};--v6-h:${mm(u.h)};--v6-source-h:${mm(u.h)};--v6-font:${Math.max(4,Math.min(15,Math.min(u.w/11,u.h/8))).toFixed(2)}pt;--v6-qr-mm:${mm(qrMm)};`;
  if(u.model==='safety')unit.classList.add('v6-safety');
+ if(u.model==='cmp')unit.classList.add('v6-serra');
  if(u.model==='blueprint'&&!blueprint.border)unit.classList.add('v6-no-border');
  if(u.model==='blueprint'&&blueprint.rounded)unit.classList.add('v6-rounded');
  if(u.model==='blueprint'&&!blueprint.qr)unit.classList.add('v6-no-qr');
@@ -3638,8 +3777,8 @@ function packSheetsMaxRects(list,W,H,margin,gap,rotate){
 function computePages(){
  const list=units;if(!list.length)return [];
  if(settings.output==='roll'){
-  const first=list[0];if(list.some(u=>Math.abs(u.w-first.w)>.01||Math.abs(u.h-first.h)>.01))throw Error('No rolo Zebra, etiquetas de medidas diferentes exigem trabalhos de impressão separados. Para misturar tamanhos, use o modo Folha Cortada.');
-  return list.map(u=>({W:u.w,H:u.h,used:u.w*u.h,items:[{u,x:0,y:0,w:u.w,h:u.h,rotated:false}]}));
+  const {w,h}=ZEBRA_MEDIA;
+  return list.map(u=>({W:w,H:h,used:w*h,items:[{u,x:0,y:0,w,h,rotated:false}]}));
  }
  const [W,H]=PAPERS[settings.paper];if(!W)throw Error('Formato de papel inválido.');
  if(settings.margin<0||settings.margin>=Math.min(W,H)/2||settings.gap<0||settings.gap>15)throw Error('Margem/gap incompatíveis com a folha.');
@@ -3804,13 +3943,19 @@ function fitBinary(card){
  const face=card.querySelector('.v6-face');if(face&&face.scrollHeight>face.clientHeight+2)failures++;
  return failures;
 }
-function allUnits(){const a=[];for(const row of queue){fillUUIDs(row);for(const uid of row.copyIds)a.push({...row,uid})}return a}
+function allUnits(){
+ const roll=settings.output==='roll';
+ return queue.flatMap(row=>{
+  fillUUIDs(row);
+  return row.copyIds.map(uid=>({...row,...(roll?ZEBRA_MEDIA:{}),uid}));
+ });
+}
 async function render(){
  const local=++revision;renderBusy=true;errors=[];warnings=[];
  const list=allUnits();units=[];
  const root=$('etiquetas');root.replaceChildren();
  $('imprimir').disabled=true;$('v6-print').disabled=true;
- if(!list.length){$('vazio').hidden=false;$('previa').hidden=true;document.body.classList.remove('ready');pages=[];stage.replaceChildren();$('metric-total').textContent='00';$('metric-items').textContent='00';$('total').textContent='0 unidades';$('v6-sheet-info').textContent='Fila vazia';notify('Pronto para começar. Preencha código e descrição e clique em Adicionar à fila.');renderBusy=false;return;}
+ if(!list.length){$('vazio').hidden=false;$('previa').hidden=true;document.body.classList.remove('ready');pages=[];stage.replaceChildren();$('metric-total').textContent='00';$('metric-items').textContent='00';$('total').textContent='0 unidades';$('v6-sheet-info').textContent='Fila vazia';notify(powerAppsError||'Pronto para começar. Preencha código e descrição e clique em Adicionar à fila.',!!powerAppsError);renderBusy=false;return;}
  try{
   const qrCache=new Map();
   for(const u of list){if(local!==revision)return;
@@ -3822,38 +3967,72 @@ async function render(){
   $('vazio').hidden=true;$('previa').hidden=false;document.body.classList.add('ready');
   $('total').textContent=`${units.length} unidade(s)`;$('metric-total').textContent=String(units.length).padStart(2,'0');$('metric-items').textContent=String(queue.length).padStart(2,'0');
   $('v6-sheet-info').textContent=pages.length?`${pages.length} ${settings.output==='roll'?'avanços':'folhas'} · ${units.length} unidades`:'Formato físico inválido';$('v6-print').title=errors.length?errors.join(' | '):'Imprimir todo o lote na impressora selecionada';
-  $('v6-print').disabled=!!errors.length;
-  // O botão original mantém os KPIs da versão 5 atualizados, mas é capturado pelo motor v6.
-  $('imprimir').disabled=!!errors.length;
-  requestAnimationFrame(()=>{if(local!==revision)return;let n=0;for(const el of root.querySelectorAll('.v6-unit'))n+=fitBinary(el);
-   if(n)warnings.push(`${n} campo(s) sem espaço físico suficiente. Aumente a etiqueta ou reduza o texto.`);
-   const util=pages.length?pages.reduce((a,p)=>a+p.used,0)/pages.reduce((a,p)=>a+p.W*p.H,0)*100:0;
-   notify(errors.length?errors.join(' | '):`Fila pronta · ${units.length} unidades · ${pages.length} ${settings.output==='roll'?'avanços':'folhas'} · ${util.toFixed(1)}% aproveitamento${warnings.length?' · '+warnings.length+' alerta(s)':''}`,!!(warnings.length||errors.length));
-   const summary=$('v6-sheet-info');summary.title=warnings.slice(0,12).join('\n');if(view==='sheet')showSheets();
-  });
+  // A grade precisa estar visível para medir o texto antes de clonar as folhas.
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  if(local!==revision)return;
+  $('previa').classList.add('serra-measuring');
+  let clipped=0;
+  try{
+   for(const unit of root.querySelectorAll('.v6-unit'))clipped+=fitBinary(unit);
+  }finally{$('previa').classList.remove('serra-measuring');}
   viewUi();
+  if(clipped)warnings.push(`${clipped} campo(s) com pouco espaço. Use Editar dados para encurtar o texto ou revise o tamanho em folha.`);
+  const util=pages.length?pages.reduce((a,p)=>a+p.used,0)/pages.reduce((a,p)=>a+p.W*p.H,0)*100:0;
+  notify(errors.length?errors.join(' | '):powerAppsError||warnings[0]||`Fila pronta · ${units.length} unidades · ${pages.length} ${settings.output==='roll'?'avanços':'folhas'} · ${util.toFixed(1)}% aproveitamento`,!!(powerAppsError||warnings.length||errors.length));
+  $('v6-sheet-info').title=warnings.slice(0,12).join('\n');
+  $('v6-print').disabled=!!errors.length;
+  $('imprimir').disabled=!!errors.length;
  }catch(err){if(local!==revision)return;errors.push(err.message);pages=[];notify('Erro ao gerar prévia: '+err.message,true);$('v6-print').disabled=true;}
  finally{if(local===revision)renderBusy=false;}
 }
 let refreshTimer=0;
-function refresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{render().catch(e=>notify(e.message,true))},45)}
+function refresh(){
+ clearTimeout(refreshTimer);
+ ++revision;
+ $('v6-print').disabled=true;$('imprimir').disabled=true;
+ refreshTimer=setTimeout(()=>{
+  refreshTimer=0;
+  render().catch(e=>notify(e.message,true));
+ },45);
+}
+let preparingPrint=false;
 function makePrintDocument(){
- if(renderBusy)throw Error('A prévia ainda está sendo preparada.');
+ if(preparingPrint)return;
+ if(refreshTimer||renderBusy)throw Error('A prévia ainda está sendo preparada.');
  if(!pages.length||errors.length)throw Error(errors.join(' | ')||'Não há páginas válidas para imprimir.');
  if(warnings.length&&!confirm(`ATENÇÃO: ${warnings.length} aviso(s) de leitura/legibilidade.\n\n${warnings.slice(0,5).join('\n')}\n\nRecomenda-se teste físico. Continuar?`))return;
  const [w,h]=settings.output==='sheet'?PAPERS[settings.paper]:[pages[0].W,pages[0].H];
  const iframe=document.createElement('iframe');iframe.title='NEXO | Impressão industrial';iframe.style.cssText=`position:fixed;width:${Math.max(800,Math.ceil(w*96/25.4))}px;height:${Math.max(800,Math.ceil(h*96/25.4))}px;left:-100000px;top:0;border:0;opacity:0;pointer-events:none`;document.body.append(iframe);
  const doc=iframe.contentDocument;
- const core=['nexo-v6-css','nexo-v61-clean-ui','nexo-v63-css','nexo-v64-shelf-logistic','nexo-v65-logistica-legibilidade','nexo-v66-part-number-fit','nexo-v67-layout-organizado','nexo-v68-shelf-precision'].map(id=>$(id)?.textContent||'').join('\n');
+ const core=['nexo-v6-css','nexo-v61-clean-ui','nexo-v63-css','nexo-v64-shelf-logistic','nexo-v65-logistica-legibilidade','nexo-v66-part-number-fit','nexo-v67-layout-organizado','nexo-v68-shelf-precision','nexo-serra-label'].map(id=>$(id)?.textContent||'').join('\n');
  const extra=`@page{size:${mm(w)} ${mm(h)};margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{font-family:Arial!important} .print-sheet{display:block!important;width:var(--print-w)!important;height:var(--print-h)!important;position:relative!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important;box-shadow:none!important} .print-sheet:last-child{break-after:auto!important;page-break-after:auto!important}.print-sheet .label.v6-unit{margin:0!important;box-shadow:none!important} .v6-paper-name{display:none!important} .v6-roll .v6-unit{filter:grayscale(1) contrast(4)}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`;
  doc.open();doc.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>NEXO Enterprise · Impressão</title><style>${core}</style><style>${extra}</style></head><body></body></html>`);doc.close();
  for(let i=0;i<pages.length;i++){const node=physicalPage(pages[i],i,pages.length,true);node.style.setProperty('--print-w',mm(pages[i].W));node.style.setProperty('--print-h',mm(pages[i].H));doc.body.append(node);}
  // Os tamanhos medidos na prévia são clonados; no iframe completo em mm, validar novamente antes de imprimir.
+ const printRevision=revision;
  const validatePrintFit=()=>{let failures=0;for(const unit of doc.querySelectorAll('.v6-unit'))failures+=fitBinary(unit);if(failures)notify(`${failures} código(s)/campo(s) exigem revisão de legibilidade no papel.`,true);};
  const release=()=>setTimeout(()=>iframe.remove(),2500);
  iframe.contentWindow.addEventListener('afterprint',release,{once:true});
- let started=false;const run=()=>{if(started)return;started=true;try{iframe.contentWindow.focus();iframe.contentWindow.print()}catch(e){release();notify('Falha ao abrir impressão: '+e.message,true)}};
- Promise.all(Array.from(doc.images).map(img=>img.complete?Promise.resolve():new Promise(done=>{img.onload=done;img.onerror=done}))).then(()=>{requestAnimationFrame(()=>{validatePrintFit();setTimeout(run,250);});});
+ let printStarted=false;
+ const printFrame=()=>{
+  if(printStarted)return;
+  printStarted=true;
+  preparingPrint=false;
+  if(printRevision!==revision){
+   iframe.remove();
+   notify('A fila ou o papel mudou. Confirme a nova prévia antes de imprimir.',true);
+   return;
+  }
+  try{
+   validatePrintFit();
+   iframe.contentWindow.focus();
+   iframe.contentWindow.print();
+  }catch(e){release();notify('Falha ao abrir impressão: '+e.message,true);}
+ };
+ const images=Array.from(doc.images,img=>img.decode().catch(()=>{}));
+ preparingPrint=true;
+ const wait=setTimeout(()=>requestAnimationFrame(printFrame),1800);
+ Promise.all(images).then(()=>{clearTimeout(wait);requestAnimationFrame(printFrame);});
  notify(`Imposição preparada: ${pages.length} página(s) · ${units.length} unidades. Selecione a impressora e escala 100%, sem margens adicionais.`);
 }
 $('v6-print').addEventListener('click',()=>{try{makePrintDocument()}catch(e){notify(e.message,true)}});
@@ -3863,24 +4042,53 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.metaKey&&e.key.toLowerCase()==='p'){e.preventDefault();try{makePrintDocument()}catch(err){notify(err.message,true)}}
  if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();$('v6-add').click()}
 },true);
-// Roteamento herdado: CSV (ponto de entrada anterior) e material via #dados=.
+// O Power Apps entrega JSON codificado em #dados=. A query ?dados= continua compatível.
+let lastHashData=null;
+let powerAppsError='';
 function receivePowerApps(){
- try{const raw=new URLSearchParams(location.hash.replace(/^#/,'')).get('dados')??new URLSearchParams(location.search).get('dados');if(!raw||raw===lastHashData)return;const p=JSON.parse(raw),values=Array.isArray(p)?p:(p?.itens??p?.Itens);
- if(!Array.isArray(values))throw Error('Payload sem lista itens.');
- const model=String(p?.modo||'').toUpperCase()==='PLACA'?'safety':$('v6-default-model').value;
- const rows=values.map(original.normalize).filter(i=>i.ID||i.CodigoSAP).map(i=>makeRow(i,model,model==='safety'?'placa':'etiqueta'));
- appendRows(rows);lastHashData=raw;notify(`${rows.length} item(ns) do Power Apps adicionados à fila.`);
- }catch(e){notify('Power Apps: '+e.message,true)}
+ const raw=new URLSearchParams(location.hash.slice(1)).get('dados')??
+  new URLSearchParams(location.search).get('dados');
+ if(raw===null||raw===lastHashData){
+  if(powerAppsError){powerAppsError='';refresh();}
+  return;
+ }
+ try{
+  let payload;
+  try{payload=JSON.parse(raw);}catch{throw Error('O lote recebido está incompleto ou fora do formato JSON. Gere o lote novamente no Power Apps.');}
+  const items=Array.isArray(payload)?payload:payload?.itens??payload?.Itens;
+  if(!Array.isArray(items)||!items.length)throw Error('O lote recebido não tem materiais.');
+  const kind=String(payload?.modo??'').trim().toUpperCase()==='PLACA'?'placa':'etiqueta';
+  const model=kind==='placa'?'safety':'cmp';
+  const fromV4=Number(payload?.v)===4;
+  const rows=items.map((item,index)=>{
+   if(!item||typeof item!=='object'||Array.isArray(item)){
+    throw Error(`O item ${index+1} do lote está inválido. Gere o lote novamente no Power Apps.`);
+   }
+   const fields={...item};
+   if(payload?.exibirEndereco===false)fields.x=false;
+   if(fromV4){
+    // No botão atual, t é o Código_Fornecedor. A chave f é aceita como alternativa explícita.
+    fields.f=fields.f??fields.Codigo_Fornecedor??fields.CodigoFornecedor??fields.t;
+    fields.t=fields.TipoCodigo??fields.TIPO_CODIGO??'SAP';
+   }
+   const material=original.normalize(fields);
+   if(!material.ID&&!material.CodigoSAP){
+    throw Error(`O item ${index+1} veio sem ID e sem código SAP. Confira o cadastro e gere o lote novamente.`);
+   }
+   return makeRow(material,model,kind);
+  });
+  appendRows(rows);
+  lastHashData=raw;
+  powerAppsError='';
+  notify(`${rows.length} item(ns) do Power Apps adicionados à fila.`);
+ }catch(error){
+  powerAppsError='Power Apps: '+error.message;
+  notify(powerAppsError,true);
+ }
 }
-let lastHashData='';
-// O parser original da versão 5 recebe a URL na inicialização; transferimos seus itens antes de esvaziá-lo.
-const initial=original.getItems();
-if(initial?.length){try{const fromPowerApps=new URLSearchParams(location.hash.replace(/^#/,'')).has('dados')||new URLSearchParams(location.search).has('dados');
-  const rows=initial.map(i=>makeRow(i,fromPowerApps&&original.getMode()==='placa'?'safety':'classic',original.getMode()));appendRows(rows);
-  lastHashData=new URLSearchParams(location.hash.replace(/^#/,'')).get('dados')??new URLSearchParams(location.search).get('dados')??'';
- }catch(e){notify('Não foi possível receber o lote inicial: '+e.message,true)}
- original.clearItems();
-}
+// A fila ativa possui sua própria entrada; descarta a cópia criada pelo parser legado.
+original.clearItems();
+receivePowerApps();
 window.addEventListener('hashchange',receivePowerApps);
 // Permite importar a partir do antigo botão CSV, sem substituir a fila.
 $('arquivo').addEventListener('change',async e=>{
@@ -3906,15 +4114,14 @@ function syncPrinterUi(){
  const checks=$('v6-rotate').closest('div');if(checks)checks.hidden=!sheet;
  const desc=document.getElementById('v63-target-desc'),name=document.getElementById('v63-target-name');
  name.textContent=sheet?'Lexmark / Laser · Folha':'Zebra ZT230 · Rolo';
- desc.textContent=sheet?`${paper.options[paper.selectedIndex].text} · várias peças por folha`:'Etiqueta individual · sem papel A4 ou marcas de corte';
+ desc.textContent=sheet?`${paper.options[paper.selectedIndex].text} · várias peças por folha`:'100 × 70 mm · uma etiqueta por avanço';
  const sheetView=$('v6-to-sheet');if(sheetView)sheetView.textContent=sheet?'Ver folha real':'Ver avanços do rolo';
  if(!sheet){settings.crop=false;settings.guillotine=false;settings.numbers=false;settings.rotate=false;}
  else{settings.crop=$('v6-crop').checked;settings.guillotine=$('v6-guillotine').checked;settings.numbers=$('v6-page-numbers').checked;settings.rotate=$('v6-rotate').checked;}
 }
 function applyPrinterChoice(choice,paper){
  $('v6-output').value=choice;$('v6-paper').value=paper||'a4p';
- paperSettings();syncPrinterUi();refresh();
- try{storage.set('NEXO_PRINTER_LAST_V63',JSON.stringify({choice,paper:$('v6-paper').value}));}catch(e){}
+ updatePrinter(true);
 }
 function openPrinterWizard(){
  let recent={choice:'',paper:'a4p'};
@@ -3940,17 +4147,24 @@ $('v63-confirm-printer').addEventListener('click',()=>{
  setTab('queue');$('v6-code').focus();notify(`Impressora definida: ${pendingPrinter==='roll'?'Zebra ZT230':'Lexmark / Laser'}. Crie seus materiais e confira a prévia.`);
 });
 $('v63-change-printer').addEventListener('click',openPrinterWizard);
-$('v6-output').addEventListener('change',()=>{paperSettings();syncPrinterUi();refresh()});
-$('v6-paper').addEventListener('change',()=>{paperSettings();syncPrinterUi();refresh()});
+function updatePrinter(showPhysical=false){
+ paperSettings();syncPrinterUi();
+ storage.set('NEXO_PRINTER_LAST_V63',JSON.stringify({choice:settings.output,paper:settings.paper}));
+ if(queue.length&&showPhysical)view='sheet';
+ updateQueue();refresh();
+}
+$('v6-output').addEventListener('change',()=>updatePrinter(true));
+$('v6-paper').addEventListener('change',()=>updatePrinter(true));
 const prevTutorial=document.querySelector('#v61-tutorial-overlay .v61-tutorial-notes');
 if(prevTutorial)prevTutorial.innerHTML='<b>Comece pela impressora:</b> Zebra imprime um avanço por etiqueta; Lexmark distribui etiquetas e placas em folhas A4/A3. Somente a <b>Etiqueta Logística</b> possui QR Code com dados digitais e planejador. Outros modelos não usam QR.';
 const step1=document.querySelector('.v61-steps .v61-step:first-child p');
 if(step1)step1.textContent='Primeiro escolha Zebra ou Lexmark. As configurações que não se aplicam à impressora escolhida serão ocultadas.';
 const tip=document.querySelector('[data-go="paper"]');if(tip)tip.textContent='Abrir impressora';
-const recent=JSON.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null');
-if(recent?.choice==='sheet'||recent?.choice==='roll')applyPrinterChoice(recent.choice,PAPERS[recent.paper]?recent.paper:'a4p');
-syncPrinterUi();syncModelHelpSafe();setTab('paper');
-updateQueue();if(!initial?.length)refresh();openPrinterWizard();
+let recent=null;
+try{recent=JSON.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null')}catch(e){}
+const hasPrinter=recent?.choice==='sheet'||recent?.choice==='roll';
+applyPrinterChoice(hasPrinter?recent.choice:'roll',PAPERS[recent?.paper]?recent.paper:'a4p');
+syncModelHelpSafe();setTab(queue.length?'queue':'paper');
 })()
 
 </script>
