@@ -1237,7 +1237,10 @@ html[data-nexo-cursor=tag] body.ge-body,html[data-nexo-cursor=tag] body.ge-body 
 .full-sign-footer{display:flex;justify-content:space-between;gap:2mm;flex-wrap:wrap;border-top:.35mm solid #77849b;padding:3mm 5mm;font-size:10pt;line-height:1.25}
 .full-sign-footer span{overflow-wrap:anywhere}
 </style>
-</head>
+<style id="cktr-ot-css">
+.ot-panel,.ot-dialog{box-sizing:border-box;background:#f7faff;color:#172943;border:1px solid #aabbd2;border-radius:18px;padding:14px;font:14px/1.45 system-ui}.ot-panel{margin:10px 0}.ot-panel header,.ot-dialog footer,.ot-panel form{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.ot-dialog{max-width:min(440px,92vw)}.ot-dialog::backdrop{background:#101d35bc}.ot-panel button,.ot-dialog button{cursor:pointer;border-radius:12px;padding:8px 12px;background:#193961;color:white;border:0}.ot-panel summary{cursor:pointer;margin-top:6px}.ot-panel [data-history]{max-height:240px;overflow:auto;overflow-wrap:anywhere}.ot-panel input{max-width:100%;margin:5px 0}.ot-panel form input{flex:1;min-width:120px}
+.v6-unit .v6-face.ot-label{display:grid!important;grid-template-rows:8% 11% 12% 11% 1fr 10% 11% 19%;gap:0!important;padding:0!important;height:100%;width:100%;box-sizing:border-box;background:white;color:black;font:8pt/1.06 Arial}.ot-label>header{text-align:center;font-size:11pt;font-weight:900}.ot-label section{display:flex;min-height:0}.ot-label .ot-field{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;flex:1;border:0.23mm solid #111;padding:.5mm .8mm;box-sizing:border-box}.ot-field small{font-size:5.8pt}.ot-field strong{display:block;overflow:hidden;overflow-wrap:anywhere;flex:1}.ot-label footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;padding:.5mm;text-align:center}.ot-label footer svg{width:94%;height:65%}.ot-stamp{position:absolute;bottom:0;left:0;right:0;text-align:center;font:7pt Arial;background:white;color:black}
+</style><style>@media print{body>*{display:none!important}body:after{display:block;content:"Use Imprimir lote no sistema para registrar a OT."}}</style></head>
 <body class="ge-body">
 <svg aria-hidden="true" class="ge-icons" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-grid" viewbox="0 0 24 24"><rect height="7" rx="1.5" width="7" x="3" y="3"></rect><rect height="7" rx="1.5" width="7" x="14" y="3"></rect><rect height="7" rx="1.5" width="7" x="3" y="14"></rect><rect height="7" rx="1.5" width="7" x="14" y="14"></rect></symbol>
@@ -3637,10 +3640,19 @@ function updateQueue(){
  for(const row of visible){
   const tr=document.createElement('tr');tr.dataset.rowId=row.rowId;
   tr.innerHTML=`<td data-col="material"><strong title="${esc(row.Descricao)}">${esc(row.CodigoSAP)}</strong><small>${esc(row.Descricao.slice(0,90))}</small></td><td data-col="model"><label class="vfinal-queue-label">Modelo</label><select data-edit="model" aria-label="Modelo de ${esc(row.CodigoSAP)}">${queueOptions(row.model)}</select></td><td data-col="copies"><label class="vfinal-queue-label">Unidades</label><input type="number" min="1" max="500" data-edit="copies" value="${row.copies}" aria-label="Número de cópias"></td><td data-col="size"><label class="vfinal-queue-label">Tamanho (L × A) mm</label><div class="vfinal-sizes"><input data-edit="w" type="number" min="20" max="420" step="0.1" value="${row.w}" aria-label="Largura em milímetros"><span>×</span><input data-edit="h" type="number" min="20" max="420" step="0.1" value="${row.h}" aria-label="Altura em milímetros"></div></td><td data-col="actions"><button type="button" class="v6-compact-btn" data-action="duplicate" title="Criar cópia deste material">Duplicar</button><button type="button" class="v6-compact-btn vfinal-delete" data-action="remove" title="Excluir este material">Excluir</button></td>`;
+  if(row.grupos?.length>1){
+   const split=document.createElement('button');split.className='v6-compact-btn';split.type='button';split.textContent='Dividir por OM / pedido ('+row.grupos.length+')';
+   split.onclick=()=>{const n=row.grupos.length;
+    if(queue.length+n-1>LIMIT_ROWS||totalCopies()-row.copies+n>LIMIT_COPIES){notify('Divisão excede o limite da fila.',true);return;}
+    if(row.copies>1&&!confirm('Criar um volume por grupo e ajustar as quantidades em seguida?'))return;
+    const groups=row.grupos.map(g=>({...row,...g,rowId:newUid(),grupos:[],copies:1,copyIds:[]}));
+    queue.splice(queue.indexOf(row),1,...groups);updateQueue();refresh();
+   };tr.querySelector('[data-col="actions"]').prepend(split);
+  }
   if(row.model==='cmp'){
    const info=document.createElement('small');
    info.className='serra-preview-info';
-   info.textContent=[serraArea(row.ID_AREA),row.Planejadores].filter(Boolean).join(' · ');
+   info.textContent=[serraArea(row.ID_AREA),row.OrdemManutencao&&("OM "+row.OrdemManutencao),row.Pedido&&("Pedido "+row.Pedido),row.Planejadores].filter(Boolean).join(' · ');
    tr.querySelector('[data-col="material"]').append(info);
    const edit=document.createElement('button');
    edit.className='v6-compact-btn';
@@ -3784,17 +3796,17 @@ function serraArea(id){
  return area==='1'?'SERRA NORTE':area==='5'?'SERRA SUL':'IDENTIFICAÇÃO DE MATERIAL';
 }
 function serraLabel(u,place){
- const cell=(label,value)=>`<div class="serra-cell"><div class="v6-autofit serra-fit" data-max-pt="8" data-min-pt="6"><b>${label}:</b>${value?' '+esc(value):''}</div></div>`;
- const fields=(layout,entries)=>`<div class="serra-row ${layout}">${entries.map(([label,value])=>cell(label,value)).join('')}</div>`;
- return `<div class="v6-face serra-face">
-  <header class="serra-title">${serraArea(u.ID_AREA)}</header>
-  ${fields('serra-three',[['COD ITEM',u.OrigemManual?'':u.ID],['COD SAP',u.CodigoSAP],['COD FORN',u.CodigoFornecedor]])}
-  ${fields('serra-three',[['NF',u.NotaFiscal],['CC',u.CentroCusto],['PEDIDO',u.Pedido]])}
-  ${fields('serra-two',[['N-FORN',u.NomeFornecedor],['OM',u.OrdemManutencao]])}
-  ${fields('serra-planner',[['PLANEJADOR',u.Planejadores],['CLASSIFICAÇÃO',u.Classificacao]])}
-  <div class="serra-description"><b>DESCRIÇÃO:</b><div class="v6-autofit serra-fit" data-max-pt="10.5" data-min-pt="6.5">${esc(u.Descricao)}</div></div>
-  <div class="serra-address serra-cell"><div class="v6-autofit serra-fit" data-max-pt="8" data-min-pt="6"><b>ENDEREÇO:</b> ${place}</div></div>
- </div>`;
+ const field=(label,value)=>`<div class="ot-field"><small>${label}</small><strong class="v6-autofit" data-max-pt="9" data-min-pt="5">${esc(value||'—')}</strong></div>`;
+ return `<div class="v6-face ot-label">
+ <header>${serraArea(u.ID_AREA)}</header>
+ <section>${field('Material / SAP',u.CodigoSAP)}${field('Código fornecedor',u.CodigoFornecedor)}${field('Item',u.ID)}</section>
+ <section>${field('OM',u.OrdemManutencao)}${field('Pedido',u.Pedido)}${field('Volume',u.volume+'/'+u.copies)}</section>
+ <section>${field('Classificação',u.Classificacao)}${field('Planejador',u.Planejadores)}${field('Endereço',u.Localizacao)}</section>
+ <div class="ot-field"><small>Descrição</small><strong class="v6-autofit" data-max-pt="13" data-min-pt="6">${esc(u.Descricao)}</strong></div>
+ <section>${field('NF',u.NotaFiscal)}${field('Centro de custo',u.CentroCusto)}${field('Fornecedor',u.NomeFornecedor)}</section>
+ <section>${field('Lote',u.lote||'Na emissão')}${field('Data',u.geradoEm?new Date(u.geradoEm).toLocaleDateString('pt-BR'):'Na emissão')}</section>
+ <footer><strong>OT ${esc(u.ot||'· Gerada na emissão')}</strong>${u.ot?barcode128(u.ot).svg:''}</footer></div>`;
+
 }
 function fullSign(u,place){
  const area=serraArea(u.ID_AREA);
@@ -4135,7 +4147,7 @@ function allUnits(){
   fillUUIDs(row);
   const fullSheet=!roll&&isPlate(row);
   const dims=roll?ZEBRA_MEDIA:fullSheet&&paper?{w:Math.max(1,paper[0]-2*settings.margin),h:Math.max(1,paper[1]-2*settings.margin)}:{};
-  return row.copyIds.map(uid=>({...row,...dims,fullSheet,uid}));
+  return row.copyIds.map((uid,i)=>({...row,...dims,fullSheet,uid,volume:i+1}));
  });
 }
 async function render(){
@@ -4178,7 +4190,7 @@ async function render(){
  finally{
   if(local===revision){
    renderBusy=false;
-   $('v6-print-page').disabled=!!(errors.length||!pages.length||refreshTimer);
+   $('v6-print-page').disabled=!!(errors.length||!pages.length||refreshTimer);syncGate();
   }
  }
 }
@@ -4193,26 +4205,149 @@ function refresh(){
   render().catch(e=>notify(e.message,true));
  },45);
 }
-let preparingPrint=false;
+// Uma autorização por abertura. O histórico permanece no IndexedDB da origem.
+let otDirectory=null, issuing=false;
+const otDialog=document.createElement('dialog');
+otDialog.className='ot-dialog';
+otDialog.innerHTML='<h2>Preparar estação de emissão</h2><p>Na Área de Trabalho, selecione <b>sistema_etiquetas</b>. Se a pasta ainda não existir, crie-a no seletor ou selecione a própria Área de Trabalho. Os lotes serão gravados em <b>gerar_OT</b>.</p><p role="status"></p><footer><button data-close>Consultar sem imprimir</button><button data-folder>Autorizar pasta</button></footer>';
+document.body.append(otDialog);
+const otPanel=document.createElement('section');
+otPanel.className='ot-panel';
+otPanel.innerHTML='<header><strong>Expedição e rastreio</strong><button data-folder>Autorizar pasta</button></header><small data-state>Impressão bloqueada · pasta pendente</small><details><summary>Consultar lote ou OT</summary><form><input aria-label="Lote ou OT" placeholder="Número do lote ou da OT" required><button>Buscar</button></form><button type="button" data-recent>Últimos lotes</button><label>Importar lote TXT <input type="file" accept=".txt,.json,application/json"></label><div data-history aria-live="polite"></div></details>';
+document.querySelector('.v6-tabs').after(otPanel);
+const historyBox=otPanel.querySelector('[data-history]');
+function gate(){if(!otDialog.open)otDialog.showModal();}
+function syncGate(){for(const id of ['imprimir','v6-print','v6-print-page']){const b=$(id);if(!otDirectory||issuing)b.disabled=true;}}
+async function authorize(){
+ const msg=otDialog.querySelector('[role=status]');gate();msg.textContent='';
+ try{
+  if(!window.showDirectoryPicker)throw Error('Abra o site por HTTPS no Chrome ou Edge para computador.');
+  let root=await window.showDirectoryPicker({id:'cktr-lotes',mode:'readwrite',startIn:'desktop'});
+  if(/^(desktop|área de trabalho|area de trabalho)$/i.test(root.name))root=await root.getDirectoryHandle('sistema_etiquetas',{create:true});
+  if(root.name.toLowerCase()!=='sistema_etiquetas')throw Error('Selecione a pasta sistema_etiquetas na Área de Trabalho.');
+  otDirectory=await root.getDirectoryHandle('gerar_OT',{create:true});
+  otPanel.querySelector('[data-state]').textContent='Pasta autorizada · sistema_etiquetas / gerar_OT';
+  otPanel.querySelector('[data-folder]').textContent='Conferir pasta';
+  otDialog.close();refresh();if(!printerConfirmed)openPrinterWizard();
+ }catch(e){otDirectory=null;syncGate();otPanel.querySelector('[data-state]').textContent='Impressão bloqueada · autorize a pasta';msg.textContent=e.name==='AbortError'?'Permissão cancelada. Você pode tentar novamente.':e.message;}
+}
+otDialog.querySelector('[data-close]').onclick=()=>otDialog.close();
+otDialog.querySelector('[data-folder]').onclick=authorize;
+otPanel.querySelector('[data-folder]').onclick=authorize;
+let printerConfirmed=false;
+let ledgerDB;
+function database(){
+ if(!ledgerDB)ledgerDB=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('cktr-expedicao',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('lotes',{keyPath:'lote'});
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ }).catch(e=>{ledgerDB=null;throw e;});
+ return ledgerDB;
+}
+async function ledger(key,data){
+ const db=await database();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('lotes',data?'readwrite':'readonly');
+  const store=tx.objectStore('lotes');const req=data?store.add(data):store.get(key);
+  tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error||Error('Falha no histórico local.'));
+ });
+}
+const logKeys=['ID','ID_AREA','CodigoSAP','CodigoFornecedor','OrdemManutencao','Pedido','Classificacao','Planejadores','Localizacao','Descricao','NotaFiscal','NomeFornecedor','CentroCusto','UnidadeMedida','model'];
+function localStamp(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('');}
+function newLot(){return localStamp(new Date())+'-'+Array.from(crypto.getRandomValues(new Uint8Array(7)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();}
+function buildLot(selected){
+ const lote=newLot(), geradoEm=new Date().toISOString();
+ return {formato:'CKTR-OT/1',lote,geradoEm,estado:'preparado',impressora:settings.output,papel:settings.paper,
+ etiquetas:selected.flatMap((page,p)=>page.items.map(({u})=>({...Object.fromEntries(logKeys.map(k=>[k,String(u[k]??'')])),pagina:p+1,volume:u.volume,total:u.copies}))).map((item,i)=>({...item,ot:lote+'-'+String(i+1).padStart(3,'0')}))};
+}
+async function saveLot(lot){
+ const json=JSON.stringify(lot,null,2),name='LOTE-'+lot.lote+'.txt';
+ const file=await otDirectory.getFileHandle(name,{create:true});
+ const writer=await file.createWritable();await writer.write(json);await writer.close();
+ try{await ledger(null,lot);}catch(e){throw Error('TXT gravado como '+name+'. Importe-o para recuperar o histórico local. '+e.message);}
+}
+function validateLot(l){
+ if(l?.formato!=='CKTR-OT/1'||!/^\d{8}-[A-F0-9]{14}$/.test(l.lote)||!Number.isFinite(Date.parse(l.geradoEm))||!Array.isArray(l.etiquetas)||!l.etiquetas.length||l.etiquetas.length>LIMIT_COPIES)throw Error('Formato de lote inválido.');
+ l.etiquetas.forEach((e,i)=>{if(!e||e.ot!==l.lote+'-'+String(i+1).padStart(3,'0')||!Number.isInteger(e.volume)||!Number.isInteger(e.total)||e.volume<1||e.volume>e.total||e.total>LIMIT_COPIES||!logKeys.every(k=>typeof e[k]==='string'))throw Error('Etiqueta inválida na posição '+(i+1));});return l;
+}
+function showHistory(lot,ot){
+ historyBox.replaceChildren();
+ if(!lot){historyBox.textContent='Número não encontrado neste navegador. Você pode importar o TXT do lote.';return;}
+ const list=lot.etiquetas.filter(e=>!ot||e.ot===ot);
+ if(!list.length){historyBox.textContent='OT ausente neste lote.';return;}
+ const title=document.createElement('strong');title.textContent='Lote '+lot.lote+' · '+new Date(lot.geradoEm).toLocaleString('pt-BR');historyBox.append(title);
+ for(const e of list){const line=document.createElement('p');line.textContent=e.ot+' · '+serraArea(e.ID_AREA)+' · SAP '+e.CodigoSAP+' · OM '+(e.OrdemManutencao||'—')+' · Pedido '+(e.Pedido||'—')+' · Vol. '+e.volume+'/'+e.total+' · '+e.Descricao;historyBox.append(line);}
+}
+otPanel.querySelector('form').onsubmit=async e=>{e.preventDefault();const key=e.target.querySelector('input').value.trim().toUpperCase().replace(/^(LOTE-|OT-)/,'');try{showHistory(await ledger(key.split('-').slice(0,2).join('-')),key.split('-').length>2?key:null);}catch(err){historyBox.textContent=err.message;}};
+otPanel.querySelector('[data-recent]').onclick=async()=>{
+ try{
+  const db=await database();const lots=await new Promise((resolve,reject)=>{
+   const request=db.transaction('lotes').objectStore('lotes').getAll();
+   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  });
+  historyBox.replaceChildren();if(!lots.length)historyBox.textContent='Nenhum lote salvo neste navegador.';
+  for(const lot of lots.sort((a,b)=>b.geradoEm.localeCompare(a.geradoEm)).slice(0,20)){
+   const button=document.createElement('button');button.type='button';button.textContent=lot.lote+' · '+lot.etiquetas.length+' vol.';button.onclick=()=>showHistory(lot);historyBox.append(button);
+  }
+ }catch(err){historyBox.textContent=err.message;}
+};
+otPanel.querySelector('[type=file]').onchange=async e=>{
+ try{const f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Arquivo maior que 16 MB.');
+ const lot=validateLot(JSON.parse(await f.text()));const existing=await ledger(lot.lote);
+ if(existing&&JSON.stringify(existing)!==JSON.stringify(lot))throw Error('Este número já identifica outro conteúdo. Confira o arquivo original.');
+ if(!existing)await ledger(null,lot);showHistory(lot);
+ }catch(err){historyBox.textContent='Importação: '+err.message;}finally{e.target.value='';}
+};
+document.addEventListener('keydown',e=>{
+ if(e.altKey&&!e.ctrlKey&&['l','g'].includes(e.key.toLowerCase())){e.preventDefault();if(e.key.toLowerCase()==='g')gate();else if(!otDialog.open){otPanel.querySelector('details').open=true;otPanel.querySelector('form input').focus();}}
+});
+otPanel.querySelector('summary').title='Alt+L · consultar lote ou OT';
+otPanel.querySelector('[data-folder]').title='Alt+G · autorizar pasta';
+
 function makePrintDocument(pageIndex=null){
- if(preparingPrint)return;
+ if(!otDirectory){gate();return;}
+ if(!printerConfirmed){openPrinterWizard();return;}
+ if(issuing||preparingPrint)return;
+ issuing=true;syncGate();
+ issuePrint(pageIndex).catch(e=>{
+  if(['NotAllowedError','SecurityError','NotFoundError'].includes(e.name)){otDirectory=null;otPanel.querySelector('[data-state]').textContent='Impressão bloqueada · autorize a pasta';gate();}
+  notify('Emissão: '+e.message,true);
+ }).finally(()=>{issuing=false;refresh();});
+}
+let preparingPrint=false;
+async function issuePrint(pageIndex=null){
  if(refreshTimer||renderBusy)throw Error('A prévia ainda está sendo preparada.');
  if(!pages.length||errors.length)throw Error(errors.join(' | ')||'Não há páginas válidas para imprimir.');
  if(warnings.length&&!confirm(`ATENÇÃO: ${warnings.length} aviso(s) de leitura/legibilidade.\n\n${warnings.slice(0,5).join('\n')}\n\nRecomenda-se teste físico. Continuar?`))return;
  const printPages=pageIndex===null?pages:[pages[pageIndex]].filter(Boolean);
  if(!printPages.length)throw Error('A página selecionada não está disponível.');
+ const lot=buildLot(printPages);
+ const version=revision;
+ if(await otDirectory.queryPermission({mode:'readwrite'})!=='granted')throw new DOMException('Autorize a pasta novamente.','NotAllowedError');
  const {W:w,H:h}=printPages[0];
  const iframe=document.createElement('iframe');iframe.title='NEXO | Impressão industrial';iframe.style.cssText=`position:fixed;width:${Math.max(800,Math.ceil(w*96/25.4))}px;height:${Math.max(800,Math.ceil(h*96/25.4))}px;left:-100000px;top:0;border:0;opacity:0;pointer-events:none`;document.body.append(iframe);
  const doc=iframe.contentDocument;
- const core=['nexo-v6-css','nexo-v61-clean-ui','nexo-v63-css','nexo-v64-shelf-logistic','nexo-v65-logistica-legibilidade','nexo-v66-part-number-fit','nexo-v67-layout-organizado','nexo-v68-shelf-precision','nexo-serra-label','nexo-placa-folha'].map(id=>$(id)?.textContent||'').join('\n');
+ const core=['nexo-v6-css','nexo-v61-clean-ui','nexo-v63-css','nexo-v64-shelf-logistic','nexo-v65-logistica-legibilidade','nexo-v66-part-number-fit','nexo-v67-layout-organizado','nexo-v68-shelf-precision','nexo-serra-label','nexo-placa-folha','cktr-ot-css'].map(id=>$(id)?.textContent||'').join('\n');
  const extra=`@page{size:${mm(w)} ${mm(h)};margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{font-family:Arial!important} .print-sheet{display:block!important;width:var(--print-w)!important;height:var(--print-h)!important;position:relative!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important;box-shadow:none!important} .print-sheet:last-child{break-after:auto!important;page-break-after:auto!important}.print-sheet .label.v6-unit{margin:0!important;box-shadow:none!important} .v6-paper-name{display:none!important} .v6-roll .v6-unit{filter:grayscale(1) contrast(4)}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`;
  doc.open();doc.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>NEXO Enterprise · Impressão</title><style>${core}</style><style>${extra}</style></head><body></body></html>`);doc.close();
+ let pos=0;
  for(const [i,page] of printPages.entries()){
   const node=physicalPage(page,pageIndex??i,pages.length,true);
+  const els=node.querySelectorAll('.v6-unit');
+  page.items.forEach(({u},j)=>{
+   const item=lot.etiquetas[pos++], el=els[j];
+   if(u.model==='cmp')el.querySelector('.v6-face').outerHTML=serraLabel({...u,...item,lote:lot.lote,geradoEm:lot.geradoEm});
+   else{const tag=doc.createElement('div');tag.className='ot-stamp';tag.textContent='OT '+item.ot+' · Vol. '+item.volume+'/'+item.total;el.append(tag);}
+  });
   node.style.setProperty('--print-w',mm(page.W));node.style.setProperty('--print-h',mm(page.H));doc.body.append(node);
  }
  // Os tamanhos medidos na prévia são clonados; no iframe completo em mm, validar novamente antes de imprimir.
- const printRevision=revision;
+ try{
+  if(version!==revision)throw Error('A fila mudou. Confira a prévia.');
+  await saveLot(lot);
+  otPanel.querySelector('[data-state]').textContent='Último lote preparado: '+lot.lote;
+ }catch(err){iframe.remove();throw err;}
+ const printRevision=version;
  const validatePrintFit=()=>{let failures=0;for(const unit of doc.querySelectorAll('.v6-unit'))failures+=fitBinary(unit);if(failures)notify(`${failures} código(s)/campo(s) exigem revisão de legibilidade no papel.`,true);};
  const release=()=>setTimeout(()=>iframe.remove(),2500);
  iframe.contentWindow.addEventListener('afterprint',release,{once:true});
@@ -4234,8 +4369,8 @@ function makePrintDocument(pageIndex=null){
  };
  const images=Array.from(doc.images,img=>img.decode().catch(()=>{}));
  preparingPrint=true;
- const wait=setTimeout(()=>requestAnimationFrame(printFrame),1800);
- Promise.all(images).then(()=>{clearTimeout(wait);requestAnimationFrame(printFrame);});
+ await Promise.race([Promise.all(images), new Promise(resolve=>setTimeout(resolve,1800))]);
+ await new Promise(resolve=>requestAnimationFrame(()=>{printFrame();resolve();}));
  notify(`Impressão preparada: ${printPages.length} página(s). Selecione a impressora e escala 100%, sem margens adicionais.`);
 }
 $('v6-print').addEventListener('click',()=>{try{makePrintDocument()}catch(e){notify(e.message,true)}});
@@ -4278,7 +4413,11 @@ function receivePowerApps(){
    if(!material.ID&&!material.CodigoSAP){
     throw Error(`O item ${index+1} veio sem ID e sem código SAP. Confira o cadastro e gere o lote novamente.`);
    }
-   return makeRow(material,model,kind);
+   const row=makeRow(material,model,kind);
+   const textoCampo=v=>String(v??'').trim();
+   row.grupos=Array.isArray(item.grupos)?item.grupos.map(g=>({OrdemManutencao:textoCampo(g.om),Pedido:textoCampo(g.ped),Classificacao:textoCampo(g.cls),Localizacao:fields.x===false?'':textoCampo(g.l),Planejadores:textoCampo(g.p)})):[];
+   if(row.grupos.length===1)Object.assign(row,row.grupos[0]);
+   return row;
   });
   appendRows(rows);
   lastHashData=raw;
@@ -4349,7 +4488,7 @@ function choosePrinter(choice){
 }
 v63Wizard.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choosePrinter(b.dataset.choice)));
 $('v63-confirm-printer').addEventListener('click',()=>{
- if(!pendingPrinter)return;
+ if(!pendingPrinter)return;printerConfirmed=true;
  applyPrinterChoice(pendingPrinter,$('v63-start-paper').value);
  v63Wizard.hidden=true;document.body.classList.remove('v63-choosing-printer');
  setTab('queue');$('v6-queue-search').focus();notify(`Impressora definida: ${settings.output==='roll'?'Zebra ZT230':'Lexmark / Laser'}.`);
@@ -4373,7 +4512,7 @@ let recent=null;
 try{recent=JSON.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null')}catch(e){}
 const hasPrinter=recent?.choice==='sheet'||recent?.choice==='roll';
 applyPrinterChoice(hasPrinter?recent.choice:'roll',PAPERS[recent?.paper]?recent.paper:'a4p');
-syncModelHelpSafe();setTab(queue.length?'queue':'paper');
+syncModelHelpSafe();setTab(queue.length?'queue':'paper');gate();
 })()
 
 </script>
