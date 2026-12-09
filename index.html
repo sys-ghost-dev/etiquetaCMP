@@ -7440,6 +7440,8 @@ html {
   font: 700 8pt/1.1 Arial, sans-serif;
   white-space: nowrap;
 }
+.nx-trace .nx-short-ot::before {content:"OT ";font-weight:normal}
+.nx-ot-number {box-sizing:content-box;max-width:90%;padding:.25em .5em;text-align:center;font:700 14px/1.3 monospace;user-select:all}
 .nx-label .nx-trace > svg.nx-barcode {
   display: block;
   width: 100%;
@@ -10328,6 +10330,7 @@ function fitBinary(card){
 function allUnits(){
  const identity=queue.length?identityFor(snapshot()):null;
  const valid=identity&&identity===reprint;
+ showOTNumber(identity?.ot||'');
  if(!queue.length){pendingOT=null;pendingSignature='';reprint=null;reprintSignature=''}
  const [W,H]=PAPERS[settings.paper];
  return queue.flatMap(row=>{
@@ -10439,19 +10442,27 @@ function cleanSnapshot(raw){
  const blocks=Object.fromEntries(Object.keys(blueprint).map(k=>[k,!!raw.blocks?.[k]]));
  return {rows,paper,blocks,operator:String(raw.operator||'').slice(0,100),station:String(raw.station||'').slice(0,100),fullPlate:raw.fullPlate!==false};
 }
-function cleanManifest(m){ensure(m?.schema==='NEXO/manifesto-1'&&/^OT-[0-9]{8}-[A-F0-9]{14}$/.test(m.ot)&&Number.isFinite(Date.parse(m.date)),'Arquivo de manifesto inválido.');return {schema:m.schema,ot:m.ot,date:new Date(m.date).toISOString(),project:cleanSnapshot(m.project)}}
+function cleanManifest(m){ensure(m?.schema==='NEXO/manifesto-1'&&typeof m.ot==='string'&&/^(?:[0-9]{8}|OT-[0-9]{8}-[A-F0-9]{14})$/.test(m.ot)&&Number.isFinite(Date.parse(m.date)),'Arquivo de manifesto inválido.');return {schema:m.schema,ot:m.ot,date:new Date(m.date).toISOString(),project:cleanSnapshot(m.project)}}
 function readManifest(id){const text=localStorage.getItem(MF_PREFIX+id);ensure(text,'Manifesto não localizado neste navegador.');return cleanManifest(JSON.parse(text))}
 function persistManifest(m){const key=MF_PREFIX+m.ot;const existing=localStorage.getItem(key);if(existing){ensure(JSON.stringify(cleanManifest(JSON.parse(existing)))===JSON.stringify(m),'Já existe uma versão diferente desta OT.');return}localStorage.setItem(key,JSON.stringify(m))}
 // Reserva da fila em memória. A emissão confirma essa mesma identificação no histórico.
 let pendingOT=null,pendingSignature='';
+function nextOTNumber(){
+ // O primeiro dígito é diferente de zero para preservar a OT ao colar em campos numéricos.
+ for(let attempt=0;attempt<64;attempt++){
+  const random=crypto.getRandomValues(new Uint32Array(1))[0];
+  const candidate=String(10000000+random%90000000);
+  if(!storage.get(MF_PREFIX+candidate)&&candidate!==pendingOT?.ot&&candidate!==reprint?.ot)return candidate;
+ }
+ throw Error('Não foi possível reservar um número livre. Tente Nova OT.');
+}
 function identityFor(project){
  const key=signature(project);
  if(reprint&&key===reprintSignature)return reprint;
  if(reprint){reprint=null;reprintSignature=''}
  if(!pendingOT||pendingSignature!==key){
   const d=new Date();
-  const suffix=Array.from(crypto.getRandomValues(new Uint8Array(7)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-  pendingOT={ot:'OT-'+localDay(d)+'-'+suffix,date:d.toISOString()};
+  pendingOT={ot:nextOTNumber(),date:d.toISOString()};
   pendingSignature=key;
  }
  return pendingOT;
@@ -10484,7 +10495,7 @@ function manifestLabel(u,ot,date){
  '<div class="nx-desc"><small>DESCRIÇÃO</small><div class="v6-autofit" data-min-pt="6" data-max-pt="13">'+esc(u.Descricao)+'</div></div>'+
  line(field('NF',u.NotaFiscal),field('CC',u.CentroCusto),field('ENDEREÇO',u.Localizacao))+
  line(field('PLANEJADOR',u.Planejadores),field('EMISSÃO',date?new Date(date).toLocaleDateString('pt-BR'):''))+
- '<div class="nx-trace"><b>'+esc(ot)+'</b>'+(ot?barcode128(ot).svg:'')+'</div></div>';
+ '<div class="nx-trace"><b'+(/^\d{8}$/.test(ot)?' class="nx-short-ot"':'')+'>'+esc(ot)+'</b>'+(ot?barcode128(ot).svg:'')+'</div></div>';
 }
 function applyPrefs(){document.body.classList.toggle('nx-compact',!!prefs.compact);document.body.classList.toggle('nx-still',prefs.motion==='off')}
 function savePrefs(){localStorage.setItem(PREF_KEY,JSON.stringify(prefs));applyPrefs()}
@@ -10496,6 +10507,25 @@ const msg=t=>{ds('[role=status]').textContent=t};
 function rowsInArchive(){return Object.keys(localStorage).filter(k=>k.startsWith(MF_PREFIX)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.date.localeCompare(a.date))}
 function configureDesk(){for(const k of ['compact','fullPlate','remember'])ds('[name='+k+']').checked=!!prefs[k];ds('[name=motion]').checked=prefs.motion==='off';ds('[name=sampleCount]').value=prefs.sampleCount;
  ds('[data-folder]').hidden=typeof window.showDirectoryPicker!=='function';ds('[data-unlink]').disabled=!directory;ds('[data-path]').textContent=directory?'Cópia adicional em '+directory.name:'Histórico salvo neste navegador. Baixe o TXT para compartilhar.';ds('[data-draft]').disabled=!storage.get(DRAFT_KEY)}
+const otValue=document.createElement('input');
+otValue.type='text';otValue.readOnly=true;otValue.setAttribute('aria-label','Número da OT');otValue.className='nx-ot-number';
+otValue.onclick=()=>otValue.select();
+const copyOT=document.createElement('button');
+copyOT.type='button';copyOT.textContent='Copiar OT';copyOT.className='v6-compact-btn';
+function showOTNumber(value){
+ otValue.value=value;otValue.hidden=!value;copyOT.disabled=!value;
+ otValue.size=value.length||8;
+}
+function selectNumber(field){field.focus();field.select();field.setSelectionRange(0,field.value.length)}
+async function copyNumber(field,feedback){
+ const value=field.value;if(!value)return;
+ try{await navigator.clipboard.writeText(value);feedback('OT '+value+' copiada.');return}catch{}
+ selectNumber(field);
+ try{if(document.execCommand('copy')){feedback('OT '+value+' copiada.');return}}catch{}
+ feedback('Número selecionado. Pressione Ctrl+C ou use Copiar no menu do aparelho.');
+}
+copyOT.onclick=()=>copyNumber(otValue,notify);
+$('v6-sheet-info').before(otValue,copyOT);
 const newOTButton=document.createElement('button');
 newOTButton.type='button';newOTButton.textContent='Nova OT';newOTButton.className='v6-compact-btn';
 newOTButton.title='Preparar outro manifesto com os materiais desta fila';
@@ -10514,6 +10544,8 @@ function renderArchive(){
  const lot=cleanManifest(current);const h=document.createElement('h3');h.textContent=lot.ot;pane.append(h);
  const info=document.createElement('p');info.textContent=new Date(lot.date).toLocaleString('pt-BR')+' · '+lot.project.rows.reduce((n,r)=>n+r.copies,0)+' volume(s)';pane.append(info);
  for(const r of lot.project.rows){const line=document.createElement('p');line.textContent=[r.CodigoSAP,r.Descricao,r.OrdemManutencao&&'OM '+r.OrdemManutencao,r.Pedido&&'Pedido '+r.Pedido,r.copies+' vol.'].filter(Boolean).join(' · ');pane.append(line)}
+ const numberField=otValue.cloneNode(false);numberField.value=lot.ot;numberField.size=lot.ot.length;numberField.hidden=false;numberField.onclick=()=>selectNumber(numberField);
+ const copy=copyOT.cloneNode(true);copy.disabled=false;copy.onclick=()=>copyNumber(numberField,msg);pane.append(numberField,copy);
  pane.insertAdjacentHTML('beforeend','<button data-download>Baixar OT</button> <button data-reprint>Preparar reimpressão</button>');
 }
 function guarded(fn){return async(...args)=>{try{await fn(...args)}catch(e){msg(e.message);notify(e.message,true)}}}
