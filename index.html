@@ -2349,7 +2349,7 @@ body.ge-body button:disabled {
   left:-230px;
   background:radial-gradient(circle,var(--ge-glow),transparent 75%)
 }
-.ge-body svg:not(.qr-slot svg) {
+.ge-body svg:not(.qr-slot svg, .nx-barcode) {
   height:19px;
   width:19px;
   flex:none;
@@ -7419,14 +7419,35 @@ html {
   display:block;
   font-size:5.7pt
 }
-.nx-label footer {
-  display:grid;
-  justify-items:center;
-  align-content:center
+.nx-label > .nx-trace {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: .75mm 1mm 1mm;
+  gap: .5mm;
+  color: #000;
+  background: #fff;
+  overflow: hidden;
 }
-.nx-label svg {
-  width:96%;
-  height:7mm
+.nx-trace > b {
+  display: block;
+  margin: 0;
+  color: #000;
+  font: 700 8pt/1.1 Arial, sans-serif;
+  white-space: nowrap;
+}
+.nx-label .nx-trace > svg.nx-barcode {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 9mm;
+  stroke: none;
+  fill: #000;
+  shape-rendering: crispEdges;
 }
 .nx-desc {
   display:grid;
@@ -10029,7 +10050,7 @@ function barcode128(value){
  let checksum=104;for(let i=1;i<codes.length;i++)checksum+=codes[i]*i;
  codes.push(checksum%103,106);
  let x=10,rects='';for(const index of codes){const chars=CODE128[index];for(let j=0;j<chars.length;j++){const width=Number(chars[j]);if(j%2===0)rects+=`<rect x="${x}" y="0" width="${width}" height="35" fill="#111"/>`;x+=width;}}
- return {svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x+10} 35" preserveAspectRatio="none" role="img" aria-label="Código 128 de ${esc(source)}">${rects}</svg>`,modules:x+10};
+ return {svg:`<svg class="nx-barcode" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x+10} 35" preserveAspectRatio="none" role="img" aria-label="Código 128 de ${esc(source)}">${rects}</svg>`,modules:x+10};
 }
 let base64Logo='';try{base64Logo=original.makeLabel({ID:'0',CodigoSAP:'1',Descricao:'teste',TipoCodigo:'SAP',Localizacao:''},'X').querySelector('.sap-slot img')?.src||'';}catch(e){}
 const warningSvg='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 96 88H4Z"/><path d="M50 31V58M50 74V78" stroke-width="8" stroke-linecap="round"/></svg>';
@@ -10463,7 +10484,7 @@ function manifestLabel(u,ot,date){
  '<div class="nx-desc"><small>DESCRIÇÃO</small><div class="v6-autofit" data-min-pt="6" data-max-pt="13">'+esc(u.Descricao)+'</div></div>'+
  line(field('NF',u.NotaFiscal),field('CC',u.CentroCusto),field('ENDEREÇO',u.Localizacao))+
  line(field('PLANEJADOR',u.Planejadores),field('EMISSÃO',date?new Date(date).toLocaleDateString('pt-BR'):''))+
- '<footer><b>'+esc(ot)+'</b>'+(ot?barcode128(ot).svg:'')+'</footer></div>';
+ '<div class="nx-trace"><b>'+esc(ot)+'</b>'+(ot?barcode128(ot).svg:'')+'</div></div>';
 }
 function applyPrefs(){document.body.classList.toggle('nx-compact',!!prefs.compact);document.body.classList.toggle('nx-still',prefs.motion==='off')}
 function savePrefs(){localStorage.setItem(PREF_KEY,JSON.stringify(prefs));applyPrefs()}
