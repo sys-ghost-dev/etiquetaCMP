@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="default-src 'none'; script-src-attr 'none'; object-src 'none'; script-src 'sha256-0U06p0cD9/Z0Ik+nxTHkSF1seXzZ9agZqp5DHlxGZjE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-fyAM7VFsRnpPI9plEkJpbUM2/RMqr4CxgnR5u+dE/lU=' 'sha256-kafiA63UtEUvXEbE5scwiijSTo68Rq8tyJ0l7ON2QCU=' 'sha256-vpQNcLGKTH27I97kJuPms3bdraH/oOFpgTYsjBPV4YE=' 'sha256-l7ZMcfm5kRO3Wd5QW1Cj8DS2GD1VDfY4hrH4KViUUAA=' 'sha256-ZqWHW57fssD1YtbQ2VokFr6bmi31kKJIT1qu60BGMjk=' 'sha256-nj0O422YqcSUjpowf5fu70ZAQUoQrxZaSRkiK5O+VC0=' 'sha256-RJr1kyqB4ckULHPmukn5IrlBbODgxL5yJfVTCCngft8=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/>
+<meta content="default-src 'none'; script-src-attr 'none'; object-src 'none'; script-src 'sha256-0U06p0cD9/Z0Ik+nxTHkSF1seXzZ9agZqp5DHlxGZjE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-fyAM7VFsRnpPI9plEkJpbUM2/RMqr4CxgnR5u+dE/lU=' 'sha256-kafiA63UtEUvXEbE5scwiijSTo68Rq8tyJ0l7ON2QCU=' 'sha256-vpQNcLGKTH27I97kJuPms3bdraH/oOFpgTYsjBPV4YE=' 'sha256-l7ZMcfm5kRO3Wd5QW1Cj8DS2GD1VDfY4hrH4KViUUAA=' 'sha256-XOggWlQzGD1Pq+ZYcG9/GUg8u+5VMUQ/9gn82FN5BJc=' 'sha256-nj0O422YqcSUjpowf5fu70ZAQUoQrxZaSRkiK5O+VC0=' 'sha256-RJr1kyqB4ckULHPmukn5IrlBbODgxL5yJfVTCCngft8=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/>
 <meta content="#081c17" name="theme-color"/>
 <title>NEXO Studio | Etiquetas, Placas e Impressão</title>
 <style id="nexo-styles">
@@ -10621,7 +10621,7 @@ function allUnits(){
  const [W,H]=PAPERS[settings.paper];
  return queue.flatMap(row=>{
   fillUUIDs(row);const full=settings.output==='sheet'&&(row.model==='redel'||(prefs.fullPlate&&String(row.kind).startsWith('placa')));
-  return row.copyIds.map((uid,index)=>({...row,uid,volume:index+1,auditOperator:valid?reprint.project.operator:station.operator,auditStation:valid?reprint.project.station:stationLabel(),previewOT:identity.ot,previewDate:valid?identity.date:null,full,...(full?{w:W-2*settings.margin,h:H-2*settings.margin}:{})}));
+  return row.copyIds.map((uid,index)=>({...row,uid,volume:index+1,auditOperator:valid?reprint.project.operator:station.operator,auditStation:valid?reprint.project.station:stationLabel(),issuerId:valid?(reprint.project.issuerId||reprint.project.station||'—'):station.id,previewOT:identity.ot,previewDate:valid?identity.date:null,full,...(full?{w:W-2*settings.margin,h:H-2*settings.margin}:{})}));
  });
 }
 async function render(){
@@ -10749,7 +10749,7 @@ function numeric(value,min,max,integer=false){const n=Number(value);ensure((type
 function shipmentFields(src){const out={};for(const key of Object.keys(shipFields))out[key]=String(src[key]??'').trim();return out}
 function areaName(area){return String(area)==='1'?'SERRA NORTE':String(area)==='5'?'SERRA SUL':'IDENTIFICAÇÃO DE MATERIAL'}
 function localDay(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('')}
-function snapshot(){return {rows:queue.map(r=>({...r,groups:r.groups||[],copyIds:[...r.copyIds]})),paper:{...settings},blocks:{...blueprint},operator:station.operator||'',station:stationLabel(),fullPlate:prefs.fullPlate}}
+function snapshot(){return {rows:queue.map(r=>({...r,groups:r.groups||[],copyIds:[...r.copyIds]})),paper:{...settings},blocks:{...blueprint},operator:station.operator||'',station:stationLabel(),issuerId:station.id,fullPlate:prefs.fullPlate}}
 function signature(p){return JSON.stringify([p.rows.map(r=>[r.ID,r.ID_AREA,r.CodigoSAP,r.Descricao,r.TipoCodigo,r.TituloManual,r.OrigemManual,...Object.keys(shipFields).map(k=>r[k]||''),r.model,r.kind,r.copies,r.w,r.h,r.Semana]),Object.keys(settings).map(k=>p.paper[k]),Object.keys(blueprint).map(k=>p.blocks[k]),p.fullPlate])}
 function cleanSnapshot(raw){
  ensure(raw&&Array.isArray(raw.rows)&&raw.rows.length&&raw.rows.length<=LIMIT_ROWS,'Fila de manifesto inválida.');
@@ -10772,7 +10772,7 @@ function cleanSnapshot(raw){
  for(const [k,v] of Object.entries(settings)){paper[k]=typeof v==='boolean'?s[k]===true:typeof v==='number'?numeric(s[k],0,k==='gap'?15:100):String(s[k]??v)}
  ensure([...$('v6-status').options].some(o=>o.value===paper.status)&&[...$('v6-direction').options].some(o=>o.value===paper.direction),'Perfil de impressão inválido.');
  const blocks=Object.fromEntries(Object.keys(blueprint).map(k=>[k,!!raw.blocks?.[k]]));
- return {rows,paper,blocks,operator:String(raw.operator||'').slice(0,100),station:String(raw.station||'').slice(0,100),fullPlate:raw.fullPlate!==false};
+ return {rows,paper,blocks,operator:String(raw.operator||'').slice(0,100),station:String(raw.station||'').slice(0,100),...(typeof raw.issuerId==='string'&&raw.issuerId.trim()?{issuerId:raw.issuerId.trim().slice(0,120)}:{}),fullPlate:raw.fullPlate!==false};
 }
 function cleanManifest(m){ensure(m?.schema==='NEXO/manifesto-1'&&typeof m.ot==='string'&&/^(?:[0-9]{8}|OT-[0-9]{8}-[A-F0-9]{14})$/.test(m.ot)&&Number.isFinite(Date.parse(m.date)),'Arquivo de manifesto inválido.');return {schema:m.schema,ot:m.ot,date:new Date(m.date).toISOString(),project:cleanSnapshot(m.project)}}
 function readManifest(id){const text=localStorage.getItem(MF_PREFIX+id);ensure(text,'Manifesto não localizado neste navegador.');return cleanManifest(NexoInput.parse(text))}
@@ -10832,7 +10832,7 @@ function manifestLabel(u,ot,date){
  line(field('ITEM',u.ID),field('SAP',u.CodigoSAP),field('PN',u.CodigoFornecedor))+
  line(field('OM',u.OrdemManutencao),field('PEDIDO',u.Pedido),field('CLASSIFICAÇÃO',u.Classificacao))+
  '<div class="nx-desc"><small>DESCRIÇÃO</small><div class="v6-autofit" data-min-pt="6" data-max-pt="13">'+esc(u.Descricao)+'</div></div>'+
- line(field('NF',u.NotaFiscal),field('CC',u.CentroCusto),field('ENDEREÇO',u.Localizacao))+
+ line(field('NF',u.NotaFiscal),(u.CentroCusto?.trim()?field('CC',u.CentroCusto):field('Emitente',u.issuerId)),field('ENDEREÇO',u.Localizacao))+
  line(field('PLANEJADOR',u.Planejadores),field('EMISSÃO',date?new Date(date).toLocaleDateString('pt-BR'):''))+
  '<div class="nx-trace"><b'+(/^\d{8}$/.test(ot)?' class="nx-short-ot"':'')+'>'+esc(ot)+'</b>'+(ot?barcode128(ot).svg:'')+'</div></div>';
 }
@@ -11017,9 +11017,24 @@ function parseBatch(raw){
    const pn=o.f??o.CodigoFornecedor??o.Codigo_Fornecedor??(payload.v===4?o.t:'');
    const i=original.normalize({...o,CodigoFornecedor:pn,...(payload.v===4?{t:o.TipoCodigo||'SAP'}:{})});
    ensure((i.ID||i.CodigoSAP)&&i.Descricao&&i.Descricao.length<=10000,'Verifique a identificação e a descrição do material '+(index+1)+'.');
-   const group=g=>({ID_AREA:i.ID_AREA,CodigoFornecedor:pn,Pedido:g.ped??g.Pedido,OrdemManutencao:g.om??g.OrdemManutencao,Classificacao:g.cls??g.Classificacao,Planejadores:g.p,Localizacao:hide?'':g.l,NotaFiscal:o.nf,CentroCusto:o.cc});
+   // Um valor vazio explícito pertence ao grupo, mesmo se outro grupo tiver CC.
+   function readField(source,...names){
+     for(const key of names){
+       if(!Object.hasOwn(source,key))continue;
+       const value=source[key];
+       ensure(value==null||typeof value==='string'||typeof value==='number','NF ou centro de custo inválido.');
+       return String(value??'').trim();
+     }
+     return source===o?'':readField(o,...names);
+   }
+   const group=g=>({ID_AREA:i.ID_AREA,CodigoFornecedor:pn,Pedido:g.ped??g.Pedido,OrdemManutencao:g.om??g.OrdemManutencao,Classificacao:g.cls??g.Classificacao,Planejadores:g.p,Localizacao:hide?'':g.l,NotaFiscal:readField(g,'nf','NotaFiscal','NF ENTRADA'),
+     CentroCusto:readField(g,'cc','CentroCusto','CENTRO_CUSTO')});
    const groups=Array.isArray(o.grupos)?o.grupos.map(group):[];
-   return makeRow({...i,Semana:o.sem??o.semana??o.Semana,...group({...o,p:o.p??i.Planejadores,l:o.l??i.Localizacao}),...(groups.length===1?groups[0]:{}),groups},plate?'redel':'serra',plate?'placa':'etiqueta');
+   const summary=group({...o,p:o.p??i.Planejadores,l:o.l??i.Localizacao});
+   for(const key of ['NotaFiscal','CentroCusto']){
+     if(!summary[key])summary[key]=[...new Set(groups.map(g=>g[key]).filter(Boolean))].join(' | ');
+   }
+   return makeRow({...i,Semana:o.sem??o.semana??o.Semana,...summary,...(groups.length===1?groups[0]:{}),groups},plate?'redel':'serra',plate?'placa':'etiqueta');
   });
 
  ensure(rows.reduce((n,r)=>n+r.copies,0)<=LIMIT_COPIES,'Divida o lote em menos volumes.');
@@ -11061,7 +11076,7 @@ function receivePowerApps(){
  if(location.hash.length+location.search.length>128000){receipt('Link muito longo. Divida o lote.',true);return}
  const raw=new URLSearchParams(location.hash.slice(1)).get('dados')??new URLSearchParams(location.search).get('dados');
  if(raw===null){
-  if(!history.state?.nexoReceived&&new URLSearchParams(location.search).get('nexo')==='envio2'){
+  if(!history.state?.nexoReceived&&new URLSearchParams(location.search).get('nexo')?.startsWith('envio')){
    receipt('O link chegou sem os materiais. Volte ao Power Apps e clique em Enviar sem seleção para recuperar o lote. Confira e envie novamente.',true);
   }
   return;
@@ -11313,8 +11328,8 @@ const HUD=(()=>{
     if(cfg.checkClass&&!r.Classificacao)issues.push('Sem classificação')
    }
    if(r.groups?.length>1)issues.push('Confira '+r.groups.length+' grupos de saldo');
-   const pick=[areaName(r.ID_AREA),r.Localizacao||'—',code||r.OrdemManutencao||r.ID,r.OrdemManutencao,r.Pedido,r.Semana||'',r.Classificacao,r.Descricao,r.model];
-   return {key:[...pick,r.Planejadores,r.NotaFiscal,r.CentroCusto,r.CodigoFornecedor,r.w,r.h],qty:r.copies,pick,issues}
+   const pick=[areaName(r.ID_AREA),r.Localizacao||'—',code||r.OrdemManutencao||r.ID,r.OrdemManutencao,r.Pedido,r.Semana||'',r.Classificacao,r.Descricao,r.model,r.NotaFiscal,r.CentroCusto];
+   return {key:[...pick,r.Planejadores,r.CodigoFornecedor,r.w,r.h],qty:r.copies,pick,issues}
   })
  }
  async function report(rows){
@@ -11356,14 +11371,14 @@ const HUD=(()=>{
    footer.append(button('Ver separação',()=>action('pick')))
   }else{
    content.append(node('h3','Separação por área e endereço'),node('p','O total representa volumes de impressão, não saldo disponível.'));
-   for(const [area,address,code,om,order,week,cls,desc,model,n] of result.pick){
+   for(const [area,address,code,om,order,week,cls,desc,model,nf,cc,n] of result.pick){
     const line=node('div',undefined,'hu-line'),info=node('div');
-    info.append(node('strong',area+' · '+address+' / '+code),node('p',[om&&'OM '+om,order&&'Pedido '+order,week&&'Sem. '+week,cls,desc].filter(Boolean).join(' · ')));
+    info.append(node('strong',area+' · '+address+' / '+code),node('p',[om&&'OM '+om,order&&'Pedido '+order,week&&'Sem. '+week,nf&&'NF '+nf,cc&&'CC '+cc,cls,desc].filter(Boolean).join(' · ')));
     line.append(info,node('b',n+' vol.'));content.append(line)
    }
    footer.append(button('Exportar CSV',()=>{
     const cell=x=>{let v=String(x);if(/^\s*[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-    download('separacao-'+localDay(new Date())+'.csv','\uFEFF'+[['Área','Endereço','Código','OM','Pedido','Semana','Classe','Descrição','Modelo','Volumes'],...result.pick].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+    download('separacao-'+localDay(new Date())+'.csv','\uFEFF'+[['Área','Endereço','Código','OM','Pedido','Semana','Classe','Descrição','Modelo','NF entrada','Centro de custo','Volumes'],...result.pick].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
    }))
   }
  }
