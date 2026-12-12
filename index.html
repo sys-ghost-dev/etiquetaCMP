@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/>
+<meta content="default-src 'none'; script-src-attr 'none'; object-src 'none'; script-src 'sha256-0U06p0cD9/Z0Ik+nxTHkSF1seXzZ9agZqp5DHlxGZjE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-fyAM7VFsRnpPI9plEkJpbUM2/RMqr4CxgnR5u+dE/lU=' 'sha256-kafiA63UtEUvXEbE5scwiijSTo68Rq8tyJ0l7ON2QCU=' 'sha256-vpQNcLGKTH27I97kJuPms3bdraH/oOFpgTYsjBPV4YE=' 'sha256-l7ZMcfm5kRO3Wd5QW1Cj8DS2GD1VDfY4hrH4KViUUAA=' 'sha256-ZqWHW57fssD1YtbQ2VokFr6bmi31kKJIT1qu60BGMjk=' 'sha256-nj0O422YqcSUjpowf5fu70ZAQUoQrxZaSRkiK5O+VC0=' 'sha256-RJr1kyqB4ckULHPmukn5IrlBbODgxL5yJfVTCCngft8=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/>
 <meta content="#081c17" name="theme-color"/>
 <title>NEXO Studio | Etiquetas, Placas e Impressão</title>
 <style id="nexo-styles">
@@ -7691,6 +7691,14 @@ html[data-ge-motion=off] *{animation:none!important;transition:none!important;sc
 @media(max-width:520px){.hu-tabs{padding-inline:8px;gap:3px}.hu-tabs button{font-size:10px;padding:10px 4px}#ge-settings-drawer .ge-drawer-scroll{padding-inline:9px}#hu-mute{font-size:10px;padding:7px}.ge-top-actions #v61-tutorial-top{display:none!important}.hu-modal header{padding:12px}.hu-modal h2{font-size:16px}.ge-top-actions #nexo-experience-button{display:none!important}}
 }
 @media print{.hu-meter,.hu-modal,#hu-mute{display:none!important}}
+</style><style>
+@media print{body.ge-body>*{display:none!important}}
+@media screen and (max-width:600px){
+ #rp-nav{flex-wrap:wrap}
+ #rp-nav button{min-height:38px}
+ .hu-modal .hu-line{flex-wrap:wrap}
+ #ge-settings-drawer .hu-tabs{flex-wrap:wrap}
+}
 </style></head>
 <body class="ge-body">
 <svg aria-hidden="true" class="ge-icons" xmlns="http://www.w3.org/2000/svg">
@@ -7855,6 +7863,34 @@ html[data-ge-motion=off] *{animation:none!important;transition:none!important;sc
 </div><div class="ge-drawer-bottom"><span id="ge-saved-state">Preferências locais</span><button class="ge-btn ge-btn-primary" id="ge-settings-done" type="button">Concluir <svg><use href="#i-check"></use></svg></button></div>
 </aside>
 <div aria-live="polite" aria-relevant="additions" class="ge-toast-stack" id="ge-toast-stack"></div>
+<script>
+const NexoInput = (() => {
+  const forbidden = new Set(['__proto__','prototype','constructor']);
+  function parse(raw){
+    if (typeof raw !== 'string' || raw.length > 16000000) throw Error('JSON ausente ou acima de 16 MB.');
+    const data = JSON.parse(raw);
+    let remaining = 200000;
+    function inspect(value,depth){
+      if (--remaining < 0 || depth > 20) throw Error('Estrutura JSON muito complexa.');
+      if (typeof value === 'number' && !Number.isFinite(value)) throw Error('Número inválido.');
+      if (typeof value === 'string' && value.length > 10000) throw Error('Texto acima de 10.000 caracteres.');
+      if (!value || typeof value !== 'object') return;
+      for (const key of Object.keys(value)) {
+        if (forbidden.has(key) || key.length > 160) throw Error('Chave JSON inválida.');
+        inspect(value[key], depth+1);
+      }
+    }
+    inspect(data,0);
+    return data;
+  }
+  function cell(value){
+    let text = String(value ?? '');
+    if (/^\s*[=+@-]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g,'""') + '"';
+  }
+  return Object.freeze({parse,cell});
+})();
+</script>
 <script>
 /*!
 
@@ -9210,7 +9246,7 @@ function classificacaoNormalizada(valor){
   if(typeof valor==='object')return classificacaoNormalizada(valor.Value??valor.value??valor.Valor??'');
   let v=textoCampo(valor);
   if((v.startsWith('{')&&v.endsWith('}'))||(v.startsWith('"')&&v.endsWith('"'))){
-    try{return classificacaoNormalizada(JSON.parse(v))}catch(e){}
+    try{return classificacaoNormalizada(NexoInput.parse(v))}catch(e){}
   }
   v=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
   if(v.includes('INVESTIMENTO'))return 'INVESTIMENTO';
@@ -9415,7 +9451,7 @@ $('cktr-export-guid').addEventListener('click',()=>{
     rows.push([uid,uid.slice(0,8),card.dataset.materialId||'',card.dataset.codigoSap||'',cktrDesign.model,'Antonio']);
   });
   if(rows.length===1){msg('Não existem etiquetas para exportar.',true);return;}
-  const safe=val=>'"'+String(val??'').replace(/"/g,'""')+'"';
+  const safe=NexoInput.cell;
   download('CKTR-GUIDs-Etiquetas.csv','\uFEFF'+rows.map(r=>r.map(safe).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 });
 cktrUpdateControls();
@@ -9502,8 +9538,54 @@ async function render(){
 }
 
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-function csv(){const rows=[['ID','CODIGO_SAP','TIPO_CODIGO','DESCRICAO','ID_AREA','QUANTIDADE','LOCALIZACAO','PLANEJADORES'],...items.map(i=>[i.ID,i.CodigoSAP,i.TipoCodigo,i.Descricao,i.ID_AREA,i.QuantidadeEtiquetas,i.Localizacao,i.Planejadores])];return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');}
-function parseCsv(text){const out=[],rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===';'&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';}else cell+=c;}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);const headers=(rows.shift()||[]).map(x=>x.replace(/^\uFEFF/,'').trim().toUpperCase());for(const r of rows){const o={};headers.forEach((h,i)=>o[h]=r[i]||'');out.push(normalize(o));}return out;}
+function csv(){const rows=[['ID','CODIGO_SAP','TIPO_CODIGO','DESCRICAO','ID_AREA','QUANTIDADE','LOCALIZACAO','PLANEJADORES'],...items.map(i=>[i.ID,i.CodigoSAP,i.TipoCodigo,i.Descricao,i.ID_AREA,i.QuantidadeEtiquetas,i.Localizacao,i.Planejadores])];return '\uFEFF'+rows.map(r=>r.map(NexoInput.cell).join(';')).join('\r\n');}
+function parseCsv(text){
+  if(text.length>8000000) throw Error('CSV acima de 8 MB.');
+  text=text.replace(/^\uFEFF/,'');
+  const delimiter=text.split(/[\r\n]/,1)[0].includes(';')?';':',';
+  let row=[], value='', quoted=false, closed=false, headers;
+  const out=[];
+  function field(){
+    if(row.length>=64 || value.length>10000) throw Error('Limite de colunas ou tamanho de campo excedido.');
+    row.push(value);value='';closed=false;
+  }
+  function record(){
+    field();
+    const cells=row;row=[];
+    if(!cells.some(c=>c.trim()))return;
+    if(!headers){
+      headers=cells.map(c=>c.trim().toUpperCase());
+      if(headers.includes('')||new Set(headers).size!==headers.length)throw Error('Cabeçalho vazio ou repetido.');
+      return;
+    }
+    if(out.length>=500||cells.length!==headers.length)throw Error('Confira o limite de 500 linhas e as colunas da linha '+(out.length+2));
+    const obj=Object.create(null);
+    headers.forEach((key,i)=>obj[key]=cells[i]);
+    const qty=Number(obj.QUANTIDADE??1);
+    if(!Number.isInteger(qty)||qty<1||qty>100)throw Error('Quantidade inválida na linha '+(out.length+2));
+    const item=normalize(obj);
+    if(!(item.ID||item.CodigoSAP)||!item.Descricao)throw Error('Confira código e descrição na linha '+(out.length+2));
+    out.push(item);
+  }
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(value.length>10000)throw Error('Campo CSV muito longo.');
+    if(quoted){
+      if(c!=='"')value+=c;
+      else if(text[i+1]==='"'){value+='"';i++}
+      else{quoted=false;closed=true}
+    }else if(c===delimiter)field();
+    else if(c==='\r'||c==='\n'){record();if(c==='\r'&&text[i+1]==='\n')i++}
+    else if(closed)throw Error('Texto após aspas de fechamento.');
+    else if(c==='"'){if(value)throw Error('Aspas inesperadas.');quoted=true}
+    else value+=c;
+  }
+  if(quoted)throw Error('Aspas abertas no CSV.');
+  record();
+  if(!out.length)throw Error('CSV sem registros.');
+  return out;
+}
+
 $('exportar').textContent='Baixar planilha CSV';$('exportar').addEventListener('click',()=>download('Etiquetas-CKTR.csv',items.length?csv():'\uFEFFID;CODIGO_SAP;TIPO_CODIGO;DESCRICAO;ID_AREA;QUANTIDADE;LOCALIZACAO;PLANEJADORES\r\n','text/csv;charset=utf-8'));
 $('importar').textContent='Importar planilha CSV';input.setAttribute('accept','.csv,text/csv');$('importar').addEventListener('click',()=>input.click());input.addEventListener('change',async()=>{if(window.NexoV6)return;try{const file=input.files[0];if(!file)return;items=parseCsv(await file.text());if(!items.length)throw Error('Arquivo sem materiais.');await render();}catch(e){msg(e.message,true);}finally{input.value='';}});
 $('largura').value=90;$('altura').value=90;$('largura').min=30;$('altura').min=30;
@@ -9544,7 +9626,7 @@ window.NexoLegacy={download,normalize,parseCsv,makeLabel,linkFicha,qrSvg,uuid:ck
  getItems:()=>items.slice(),clearItems:()=>{items=[]},getMode:()=>cktrDesign.mode};
 })();
 </script>
-<script type="text/plain" id="hu-python">import json
+<script type="text/plain" id="nexo-python-source">import json
 from collections import defaultdict
 
 def revisar(raw):
@@ -9576,7 +9658,7 @@ self.onmessage=async({data})=>{
    self.postMessage({ready:true});return
   }
   runtime.globals.set('batch_json',data.raw);
-  try{self.postMessage({id:data.id,result:JSON.parse(runtime.runPython('revisar(batch_json)'))})}
+  try{self.postMessage({id:data.id,result:NexoInput.parse(runtime.runPython('revisar(batch_json)'))})}
   finally{runtime.globals.delete('batch_json')}
  }catch{self.postMessage({error:true})}
 };
@@ -9590,7 +9672,7 @@ self.onmessage=async({data})=>{
   const allowedFormats = new Set(['90x90','70x70','100x100','a4p','a4l','a3p','a3l','custom']);
   const $html = document.documentElement;
   let storageOK = true, inApply = false, lastFocus = null, observedFrom = location.hash.includes('dados=') || location.search.includes('dados=') ? 'Power Apps' : 'Nenhuma';
-  const clone = x => JSON.parse(JSON.stringify(x));
+  const clone = x => NexoInput.parse(JSON.stringify(x));
   const defaults = () => ({theme:'dark',accent:'blue',density:'comfortable',motion:true,uiScale:100,zoom:100,confirmPrint:false,rememberSize:true,format:'90x90',w:90,h:90});
   const defaultStore = () => ({version:1,active:'local',profiles:[{id:'local',name:'Operador local',prefs:defaults()}],activity:[]});
   function sanitizePrefs(raw) {
@@ -9625,7 +9707,7 @@ self.onmessage=async({data})=>{
     return {version:1,active,profiles,activity};
   }
   let store=defaultStore();
-  try {const raw=localStorage.getItem(KEY); if(raw)store=validateStore(JSON.parse(raw));}
+  try {const raw=localStorage.getItem(KEY); if(raw)store=validateStore(NexoInput.parse(raw));}
   catch (error) {storageOK=false;console.warn('CKTR: preferências indisponíveis',error);}
   const active=()=>store.profiles.find(p=>p.id===store.active)||store.profiles[0];
   const prefs=()=>active().prefs;
@@ -9730,7 +9812,7 @@ self.onmessage=async({data})=>{
     if(!file)return;
     try{
       if(file.size>250000)throw new Error('Arquivo muito grande para preferências.');
-      const obj=JSON.parse(await file.text());
+      const obj=NexoInput.parse(await file.text());
       if(obj.sistema!=='GESTAO_ETIQUETAS_CKTR'||obj.tipo!=='PREFERENCIAS_LOCAIS'||!obj.config||!Array.isArray(obj.config.profiles))throw new Error('Esse arquivo não é um backup de preferências CKTR.');
       if(!confirm('Importar preferências substituirá os perfis e o histórico de contagens salvos neste navegador. Continuar?'))return;
       store=validateStore(obj.config);save();renderProfiles();applyPreferences();renderActivity();toast('Preferências importadas com sucesso.');
@@ -9804,7 +9886,7 @@ const $=id=>document.getElementById(id);
 const KEY='NEXO_STUDIO_EXPERIENCE_V5';
 const BASE={color:'#3ed1af',theme:'light',effects:true,cursor:false,glow:true};
 let prefs={...BASE};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')prefs={...BASE,...saved};}catch(e){}
+try{const saved=NexoInput.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')prefs={...BASE,...saved};}catch(e){}
 const safeColor=/^#[0-9a-f]{6}$/i;
 if(!safeColor.test(prefs.color))prefs.color=BASE.color;
 const presets={emerald:'#3ed1af',blue:'#398adb',violet:'#9972e0'};
@@ -9865,7 +9947,7 @@ const $root=document.querySelector('.ge-control-card .ge-card-body');
 const legacy=document.createElement('div'); legacy.id='v6-legacy';legacy.hidden=true;
 while($root.firstChild)legacy.append($root.firstChild);
 $root.append(legacy);
-const ui=document.createElement('div');ui.innerHTML="<section class=\"v6-enterprise\" aria-label=\"Cockpit Industrial NEXO\">\n<div class=\"v6-tabs\" role=\"tablist\" aria-label=\"Módulos do estúdio\">\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"queue\" aria-selected=\"true\">2. Materiais</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"models\" aria-selected=\"false\">3. Modelos</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"paper\" aria-selected=\"false\">1. Impressora</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"station\" aria-selected=\"false\">4. Operador</button>\n</div>\n<button type=\"button\" id=\"v61-tutorial-open\" class=\"v61-help-launch\" aria-haspopup=\"dialog\">◉ Tutorial de uso <small>Aprenda a criar, conferir e imprimir</small></button>\n<div class=\"v6-pane\" data-v6-pane=\"queue\">\n<div class=\"v6-card\"><h4>Criar etiqueta ou placa</h4><p class=\"v61-hint\">Primeiro escolha a impressora. Depois crie seu material, selecione um modelo e confira a prévia.</p><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Código SAP / PN<input id=\"v6-code\" maxlength=\"120\" placeholder=\"Ex.: 13121750\"></label>\n<label class=\"v6-field\">Formato<select id=\"v6-kind\"><option value=\"etiqueta\">Etiqueta logística · com QR</option><option value=\"simples\">Etiqueta simples · sem QR</option><option value=\"placa\">Placa · sem QR</option></select></label>\n<div id=\"rp-fields\" class=\"v6-full\" hidden><label class=\"v6-field\">Número da OM<input id=\"rp-om\" maxlength=\"48\" placeholder=\"2026000000\"></label><label class=\"v6-field\">Semana<input id=\"rp-week\" type=\"number\" min=\"1\" max=\"53\" step=\"1\"></label><label class=\"v6-field v6-full\">Descrição da placa<textarea id=\"rp-desc\" maxlength=\"800\" rows=\"3\" placeholder=\"Use Enter para começar uma nova linha\"></textarea></label><div id=\"rp-preview\"></div></div><label class=\"v6-field v6-full\">Descrição<input id=\"v6-desc\" maxlength=\"800\" placeholder=\"Identificação do material\"></label>\n\n\n<label class=\"v6-field\">Quantas unidades?<input id=\"v6-qty\" type=\"number\" min=\"1\" max=\"500\" value=\"1\"></label>\n<label class=\"v6-field\">Modelo de etiqueta / placa<select id=\"v6-new-model\"></select></label><details class=\"v61-optional v6-full\"><summary>+ Informações adicionais (opcional)</summary><div class=\"v61-extra-grid\"><label class=\"v6-field\">Endereço / Local<input id=\"v6-local\" maxlength=\"120\" placeholder=\"Somente se informado\"></label><label class=\"v6-field\">Planejador / Responsável<input id=\"v6-planner\" maxlength=\"100\" placeholder=\"Informação interna do QR\"></label><label class=\"v6-field\">Tipo de código<select id=\"v6-code-type\"><option value=\"SAP\">Código SAP</option><option value=\"PN\">Part Number (PN)</option></select></label></div><p class=\"v61-hint\">Endereço só é impresso quando informado. O planejador é incluído somente no QR da Etiqueta Logística.</p></details>\n</div><div class=\"v6-actions\"><button class=\"v6-primary\" type=\"button\" id=\"v6-add\">+ Adicionar à fila</button><button type=\"button\" id=\"v6-import-csv\">Importar CSV(s)</button><button type=\"button\" id=\"v6-project-open\">Abrir projeto JSON</button></div>\n<input type=\"file\" id=\"v6-files\" accept=\".csv,text/csv\" multiple hidden><input type=\"file\" id=\"v6-project-file\" accept=\".json,application/json\" hidden>\n<p class=\"v6-caption\">Cada arquivo importado acrescenta registros à fila. O material enviado via <b>#dados=</b> também entra aqui, sem substituir os anteriores.</p></div>\n<details class=\"v6-card v61-accordion\"><summary>Gerar códigos em sequência <span>opcional</span></summary><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Prefixo<input id=\"v6-series-prefix\" value=\"PRAT-\" maxlength=\"30\"></label>\n<label class=\"v6-field\">Preenchimento (dígitos)<input id=\"v6-series-digits\" type=\"number\" min=\"1\" max=\"10\" value=\"3\"></label>\n<label class=\"v6-field\">De<input id=\"v6-series-start\" type=\"number\" value=\"1\"></label>\n<label class=\"v6-field\">Até<input id=\"v6-series-end\" type=\"number\" value=\"50\"></label>\n<label class=\"v6-field\">Passo<input id=\"v6-series-step\" type=\"number\" min=\"1\" value=\"1\"></label>\n<label class=\"v6-field\">Descrição<input id=\"v6-series-desc\" maxlength=\"150\" value=\"ENDEREÇAMENTO DE ESTOQUE\"></label>\n</div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-sequence\">Adicionar sequência à fila</button></div></details>\n<div class=\"v6-card\"><h4>Materiais na fila <span id=\"v6-count\" style=\"color:var(--ge-primary)\">0</span></h4><div class=\"v6-table-wrap\"><table class=\"v6-queue\"><thead><tr><th>Material</th><th>Modelo</th><th>Quantidade</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody id=\"v6-queue-body\"><tr><td colspan=\"5\">Fila vazia.</td></tr></tbody></table></div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-clear\">Esvaziar fila</button><button type=\"button\" id=\"v6-zip\">Salvar lote (.ZIP)</button><button type=\"button\" id=\"v6-audit-csv\">Lista de códigos (.CSV)</button></div></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"models\" hidden>\n<div class=\"v6-card\"><h4>Modelos físicos · QR exclusivo da Etiqueta Logística</h4><label class=\"v6-field\">Modelo padrão para novos materiais<select id=\"v6-default-model\"></select></label><p class=\"v6-caption\">Escolha um modelo e altere os tamanhos de cada item na fila. Somente a Etiqueta Logística possui QR. O planejador nunca aparece impresso.</p></div>\n<div class=\"v6-card\"><h4>Modelo livre · Mostrar ou ocultar elementos</h4><div class=\"v6-formgrid\" id=\"v6-blueprint\">\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"header\" checked> Cabeçalho</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"logo\" checked> Logo institucional (opcional)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"qr\"> QR Code (exclusivo Logística)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"barcode\" checked> Code-128</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"address\" checked> Endereço</label>\n\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"datetime\" checked> Data / hora</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"border\" checked> Borda</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"rounded\"> Cantos arredondados</label>\n</div><label class=\"v6-field\" style=\"margin-top:9px\">Setor / Status<select id=\"v6-status\"><option>APROVADO</option><option>INSPEÇÃO</option><option>DEVOLUÇÃO / FDM</option><option>URGENTE</option></select></label>\n<label class=\"v6-field\" style=\"margin-top:9px\">Direção do endereço<select id=\"v6-direction\"><option value=\"↑\">↑ Para cima</option><option value=\"↓\">↓ Para baixo</option><option value=\"←\">← Esquerda</option><option value=\"→\">→ Direita</option></select></label></div>\n<div class=\"v6-card\"><h4>Tipografia e legibilidade</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-autofit\" checked> Auto-fit de texto por busca binária</label><p class=\"v6-caption\">O sistema alerta quando não é possível acomodar todo o texto com tamanho minimamente legível. Descrições extensas podem exigir etiqueta maior.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"paper\" hidden>\n<div class=\"v6-card\"><h4>Impressora e papel</h4><label class=\"v6-field\">Impressora<select id=\"v6-output\"><option value=\"sheet\">Lexmark / Laser · A4, A3 ou Carta</option><option value=\"roll\">Zebra ZT230 · Rolo de etiquetas</option></select></label><label class=\"v6-field\" style=\"margin-top:9px\">Papel<select id=\"v6-paper\"><option value=\"a4p\">A4 · Retrato — 210 × 297 mm</option><option value=\"a4l\">A4 · Paisagem — 297 × 210 mm</option><option value=\"a3p\">A3 · Retrato — 297 × 420 mm</option><option value=\"a3l\">A3 · Paisagem — 420 × 297 mm</option><option value=\"letterp\">Carta · Retrato — 215,9 × 279,4 mm</option><option value=\"letterl\">Carta · Paisagem — 279,4 × 215,9 mm</option></select></label>\n<div class=\"v6-formgrid\" style=\"margin-top:9px\"><label class=\"v6-field\">Margem (mm)<input id=\"v6-margin\" type=\"number\" value=\"5\" min=\"0\" max=\"30\" step=\"0.5\"></label><label class=\"v6-field\">Gap / Sangria (mm)<input id=\"v6-gap\" type=\"number\" value=\"2\" min=\"0\" max=\"15\" step=\"0.5\"></label></div>\n<div style=\"display:grid;gap:8px;margin-top:12px\"><label class=\"v6-tick\"><input id=\"v6-rotate\" type=\"checkbox\" checked> Rotação automática de 90°</label><label class=\"v6-tick\"><input id=\"v6-crop\" type=\"checkbox\" checked> Marcas de corte</label><label class=\"v6-tick\"><input id=\"v6-guillotine\" type=\"checkbox\"> Guias de guilhotina pontilhadas</label><label class=\"v6-tick\"><input id=\"v6-page-numbers\" type=\"checkbox\"> Número de página impresso</label></div>\n</div><div class=\"v6-card\"><h4>Como ficará a impressão</h4><div class=\"v6-actions\"><button type=\"button\" id=\"v6-to-grid\">Grade</button><button type=\"button\" id=\"v6-to-sheet\">Ver folha A4/A3</button><button type=\"button\" id=\"v6-mono\">Simular P&amp;B / Térmica</button></div><p class=\"v6-caption\">Zebra: impressão individual por avanço do rolo. Lexmark: várias etiquetas por folha com recorte. Se houver tamanhos diferentes no rolo, separe os trabalhos.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"station\" hidden>\n<div class=\"v6-card\"><h4>Identificação deste computador</h4><div class=\"v6-formgrid\">\n<label class=\"v6-field v6-full\">Nome da máquina / posto<input id=\"v6-machine\" maxlength=\"70\" placeholder=\"PC-ALMOX-01\"></label>\n<label class=\"v6-field v6-full\">Operador / Nome completo<input id=\"v6-operator\" maxlength=\"100\" placeholder=\"Antonio\"></label>\n<label class=\"v6-field v6-full\">Matrícula opcional<input id=\"v6-matricula\" maxlength=\"40\"></label></div>\n<div class=\"v6-actions\"><button type=\"button\" id=\"v6-station-save\" class=\"v6-primary\">Vincular estação</button><button type=\"button\" id=\"v6-station-export\">Exportar estação</button></div>\n<div id=\"v6-station-info\" class=\"v6-caption\" style=\"margin-top:10px;overflow-wrap:anywhere\"></div><p class=\"v6-caption\">A identificação é local deste navegador e não comprova a identidade do PC ou do operador. Nenhum dado é enviado externamente.</p></div>\n<div class=\"v6-card\"><h4>Auditoria impressa</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-audit-stamp\"> Incluir carimbo discreto na etiqueta</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-show-guid\" type=\"checkbox\" checked> Mostrar GUID abreviado</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-credit\" type=\"checkbox\" checked> Creator: Antonio</label></div>\n</div>\n<div id=\"v6-notice\" class=\"v6-caption\" role=\"status\" aria-live=\"polite\">Sistema offline pronto para produção.</div>\n<div class=\"v6-actions\"><button type=\"button\" class=\"v6-primary\" id=\"v6-print\" style=\"width:100%;padding:14px!important\">Imprimir fila · Abrir diálogo seguro</button></div>\n</section>\n";
+const ui=document.createElement('div');ui.innerHTML="<section class=\"v6-enterprise\" aria-label=\"Cockpit Industrial NEXO\">\n<div class=\"v6-tabs\" role=\"tablist\" aria-label=\"Módulos do estúdio\">\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"queue\" aria-selected=\"true\">2. Materiais</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"models\" aria-selected=\"false\">3. Modelos</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"paper\" aria-selected=\"false\">1. Impressora</button>\n<button class=\"v6-tab\" type=\"button\" role=\"tab\" data-v6-tab=\"station\" aria-selected=\"false\">4. Operador</button>\n</div>\n<button type=\"button\" id=\"v61-tutorial-open\" class=\"v61-help-launch\" aria-haspopup=\"dialog\">◉ Tutorial de uso <small>Aprenda a criar, conferir e imprimir</small></button>\n<div class=\"v6-pane\" data-v6-pane=\"queue\">\n<div class=\"v6-card\"><h4>Criar etiqueta ou placa</h4><p class=\"v61-hint\">Primeiro escolha a impressora. Depois crie seu material, selecione um modelo e confira a prévia.</p><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Código SAP / PN<input id=\"v6-code\" maxlength=\"120\" placeholder=\"Ex.: 13121750\"></label>\n<label class=\"v6-field\">Formato<select id=\"v6-kind\"><option value=\"etiqueta\">Etiqueta logística · com QR</option><option value=\"simples\">Etiqueta simples · sem QR</option><option value=\"placa\">Placa · sem QR</option></select></label>\n<div id=\"rp-fields\" class=\"v6-full\" hidden><label class=\"v6-field\">Número da OM<input id=\"rp-om\" maxlength=\"48\" placeholder=\"202604907995\"></label><label class=\"v6-field\">Semana<input id=\"rp-week\" type=\"number\" min=\"1\" max=\"53\" step=\"1\"></label><label class=\"v6-field v6-full\">Descrição da placa<textarea id=\"rp-desc\" maxlength=\"800\" rows=\"3\" placeholder=\"Use Enter para começar uma nova linha\"></textarea></label><div id=\"rp-preview\"></div></div><label class=\"v6-field v6-full\">Descrição<input id=\"v6-desc\" maxlength=\"800\" placeholder=\"Identificação do material\"></label>\n\n\n<label class=\"v6-field\">Quantas unidades?<input id=\"v6-qty\" type=\"number\" min=\"1\" max=\"500\" value=\"1\"></label>\n<label class=\"v6-field\">Modelo de etiqueta / placa<select id=\"v6-new-model\"></select></label><details class=\"v61-optional v6-full\"><summary>+ Informações adicionais (opcional)</summary><div class=\"v61-extra-grid\"><label class=\"v6-field\">Endereço / Local<input id=\"v6-local\" maxlength=\"120\" placeholder=\"Somente se informado\"></label><label class=\"v6-field\">Planejador / Responsável<input id=\"v6-planner\" maxlength=\"100\" placeholder=\"Informação interna do QR\"></label><label class=\"v6-field\">Tipo de código<select id=\"v6-code-type\"><option value=\"SAP\">Código SAP</option><option value=\"PN\">Part Number (PN)</option></select></label></div><p class=\"v61-hint\">Endereço só é impresso quando informado. O planejador é incluído somente no QR da Etiqueta Logística.</p></details>\n</div><div class=\"v6-actions\"><button class=\"v6-primary\" type=\"button\" id=\"v6-add\">+ Adicionar à fila</button><button type=\"button\" id=\"v6-import-csv\">Importar CSV(s)</button><button type=\"button\" id=\"v6-project-open\">Abrir projeto JSON</button></div>\n<input type=\"file\" id=\"v6-files\" accept=\".csv,text/csv\" multiple hidden><input type=\"file\" id=\"v6-project-file\" accept=\".json,application/json\" hidden>\n<p class=\"v6-caption\">Cada arquivo importado acrescenta registros à fila. O material enviado via <b>#dados=</b> também entra aqui, sem substituir os anteriores.</p></div>\n<details class=\"v6-card v61-accordion\"><summary>Gerar códigos em sequência <span>opcional</span></summary><div class=\"v6-formgrid\">\n<label class=\"v6-field\">Prefixo<input id=\"v6-series-prefix\" value=\"PRAT-\" maxlength=\"30\"></label>\n<label class=\"v6-field\">Preenchimento (dígitos)<input id=\"v6-series-digits\" type=\"number\" min=\"1\" max=\"10\" value=\"3\"></label>\n<label class=\"v6-field\">De<input id=\"v6-series-start\" type=\"number\" value=\"1\"></label>\n<label class=\"v6-field\">Até<input id=\"v6-series-end\" type=\"number\" value=\"50\"></label>\n<label class=\"v6-field\">Passo<input id=\"v6-series-step\" type=\"number\" min=\"1\" value=\"1\"></label>\n<label class=\"v6-field\">Descrição<input id=\"v6-series-desc\" maxlength=\"150\" value=\"ENDEREÇAMENTO DE ESTOQUE\"></label>\n</div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-sequence\">Adicionar sequência à fila</button></div></details>\n<div class=\"v6-card\"><h4>Materiais na fila <span id=\"v6-count\" style=\"color:var(--ge-primary)\">0</span></h4><div class=\"v6-table-wrap\"><table class=\"v6-queue\"><thead><tr><th>Material</th><th>Modelo</th><th>Quantidade</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody id=\"v6-queue-body\"><tr><td colspan=\"5\">Fila vazia.</td></tr></tbody></table></div><div class=\"v6-actions\"><button type=\"button\" id=\"v6-clear\">Esvaziar fila</button><button type=\"button\" id=\"v6-zip\">Salvar lote (.ZIP)</button><button type=\"button\" id=\"v6-audit-csv\">Lista de códigos (.CSV)</button></div></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"models\" hidden>\n<div class=\"v6-card\"><h4>Modelos físicos · QR exclusivo da Etiqueta Logística</h4><label class=\"v6-field\">Modelo padrão para novos materiais<select id=\"v6-default-model\"></select></label><p class=\"v6-caption\">Escolha um modelo e altere os tamanhos de cada item na fila. Somente a Etiqueta Logística possui QR. O planejador nunca aparece impresso.</p></div>\n<div class=\"v6-card\"><h4>Modelo livre · Mostrar ou ocultar elementos</h4><div class=\"v6-formgrid\" id=\"v6-blueprint\">\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"header\" checked> Cabeçalho</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"logo\" checked> Logo institucional (opcional)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"qr\"> QR Code (exclusivo Logística)</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"barcode\" checked> Code-128</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"address\" checked> Endereço</label>\n\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"datetime\" checked> Data / hora</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"border\" checked> Borda</label>\n<label class=\"v6-tick\"><input type=\"checkbox\" data-block=\"rounded\"> Cantos arredondados</label>\n</div><label class=\"v6-field\" style=\"margin-top:9px\">Setor / Status<select id=\"v6-status\"><option>APROVADO</option><option>INSPEÇÃO</option><option>DEVOLUÇÃO / FDM</option><option>URGENTE</option></select></label>\n<label class=\"v6-field\" style=\"margin-top:9px\">Direção do endereço<select id=\"v6-direction\"><option value=\"↑\">↑ Para cima</option><option value=\"↓\">↓ Para baixo</option><option value=\"←\">← Esquerda</option><option value=\"→\">→ Direita</option></select></label></div>\n<div class=\"v6-card\"><h4>Tipografia e legibilidade</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-autofit\" checked> Auto-fit de texto por busca binária</label><p class=\"v6-caption\">O sistema alerta quando não é possível acomodar todo o texto com tamanho minimamente legível. Descrições extensas podem exigir etiqueta maior.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"paper\" hidden>\n<div class=\"v6-card\"><h4>Impressora e papel</h4><label class=\"v6-field\">Impressora<select id=\"v6-output\"><option value=\"sheet\">Lexmark / Laser · A4, A3 ou Carta</option><option value=\"roll\">Zebra ZT230 · Rolo de etiquetas</option></select></label><label class=\"v6-field\" style=\"margin-top:9px\">Papel<select id=\"v6-paper\"><option value=\"a4p\">A4 · Retrato — 210 × 297 mm</option><option value=\"a4l\">A4 · Paisagem — 297 × 210 mm</option><option value=\"a3p\">A3 · Retrato — 297 × 420 mm</option><option value=\"a3l\">A3 · Paisagem — 420 × 297 mm</option><option value=\"letterp\">Carta · Retrato — 215,9 × 279,4 mm</option><option value=\"letterl\">Carta · Paisagem — 279,4 × 215,9 mm</option></select></label>\n<div class=\"v6-formgrid\" style=\"margin-top:9px\"><label class=\"v6-field\">Margem (mm)<input id=\"v6-margin\" type=\"number\" value=\"5\" min=\"0\" max=\"30\" step=\"0.5\"></label><label class=\"v6-field\">Gap / Sangria (mm)<input id=\"v6-gap\" type=\"number\" value=\"2\" min=\"0\" max=\"15\" step=\"0.5\"></label></div>\n<div style=\"display:grid;gap:8px;margin-top:12px\"><label class=\"v6-tick\"><input id=\"v6-rotate\" type=\"checkbox\" checked> Rotação automática de 90°</label><label class=\"v6-tick\"><input id=\"v6-crop\" type=\"checkbox\" checked> Marcas de corte</label><label class=\"v6-tick\"><input id=\"v6-guillotine\" type=\"checkbox\"> Guias de guilhotina pontilhadas</label><label class=\"v6-tick\"><input id=\"v6-page-numbers\" type=\"checkbox\"> Número de página impresso</label></div>\n</div><div class=\"v6-card\"><h4>Como ficará a impressão</h4><div class=\"v6-actions\"><button type=\"button\" id=\"v6-to-grid\">Grade</button><button type=\"button\" id=\"v6-to-sheet\">Ver folha A4/A3</button><button type=\"button\" id=\"v6-mono\">Simular P&amp;B / Térmica</button></div><p class=\"v6-caption\">Zebra: impressão individual por avanço do rolo. Lexmark: várias etiquetas por folha com recorte. Se houver tamanhos diferentes no rolo, separe os trabalhos.</p></div>\n</div>\n<div class=\"v6-pane\" data-v6-pane=\"station\" hidden>\n<div class=\"v6-card\"><h4>Identificação deste computador</h4><div class=\"v6-formgrid\">\n<label class=\"v6-field v6-full\">Nome da máquina / posto<input id=\"v6-machine\" maxlength=\"70\" placeholder=\"PC-ALMOX-01\"></label>\n<label class=\"v6-field v6-full\">Operador / Nome completo<input id=\"v6-operator\" maxlength=\"100\" placeholder=\"Antonio\"></label>\n<label class=\"v6-field v6-full\">Matrícula opcional<input id=\"v6-matricula\" maxlength=\"40\"></label></div>\n<div class=\"v6-actions\"><button type=\"button\" id=\"v6-station-save\" class=\"v6-primary\">Vincular estação</button><button type=\"button\" id=\"v6-station-export\">Exportar estação</button></div>\n<div id=\"v6-station-info\" class=\"v6-caption\" style=\"margin-top:10px;overflow-wrap:anywhere\"></div><p class=\"v6-caption\">A identificação é local deste navegador e não comprova a identidade do PC ou do operador. Nenhum dado é enviado externamente.</p></div>\n<div class=\"v6-card\"><h4>Auditoria impressa</h4><label class=\"v6-tick\"><input type=\"checkbox\" id=\"v6-audit-stamp\"> Incluir carimbo discreto na etiqueta</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-show-guid\" type=\"checkbox\" checked> Mostrar GUID abreviado</label><label class=\"v6-tick\" style=\"margin-top:10px\"><input id=\"v6-credit\" type=\"checkbox\" checked> Creator: Antonio</label></div>\n</div>\n<div id=\"v6-notice\" class=\"v6-caption\" role=\"status\" aria-live=\"polite\">Sistema offline pronto para produção.</div>\n<div class=\"v6-actions\"><button type=\"button\" class=\"v6-primary\" id=\"v6-print\" style=\"width:100%;padding:14px!important\">Imprimir fila · Abrir diálogo seguro</button></div>\n</section>\n";
 $root.append(...Array.from(ui.childNodes));
 // 6.3 · Fluxo guiado: impressora antes dos materiais.
 const v63Tabs=document.querySelector('.v6-tabs');
@@ -10043,7 +10125,7 @@ function platformInfo(){
 const detected=platformInfo();
 function hash(s){let v=2166136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619)}return (v>>>0).toString(16).toUpperCase().padStart(8,'0')}
 let station={machine:'',operator:'',matricula:'',id:''};
-try{const saved=JSON.parse(storage.get(KEY)||'null');if(saved&&typeof saved==='object')station={...station,...saved}}catch(e){}
+try{const saved=NexoInput.parse(storage.get(KEY)||'null');if(saved&&typeof saved==='object')for(const k of Object.keys(station))if(typeof saved[k]==='string')station[k]=saved[k].slice(0,120)}catch(e){}
 if(!station.id)station.id='EST-'+detected.os+'-'+hash([detected.platform,detected.cpu,detected.ram,detected.resolution,detected.timezone,newUid()].join('|')).slice(0,6);
 function loadStationFromUrl(){
  const search=new URLSearchParams(location.search),frag=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -10087,7 +10169,10 @@ guide.addEventListener('click',e=>{if(e.target===guide)toggleGuide(false);const 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!guide.hidden){e.preventDefault();toggleGuide(false)}},true);
 
 function makeRow(i,model='classic',kind='etiqueta'){
- const k=MODEL[model]?model:'classic';
+ const k=Object.hasOwn(MODEL,model)?model:'classic';
+ if(!i||typeof i!=='object'||Array.isArray(i))throw Error('Registro inválido.');
+ if(i.groups!=null&&(!Array.isArray(i.groups)||i.groups.length>500))throw Error('Grupos inválidos.');
+ if(i.QuantidadeEtiquetas!=null)numeric(i.QuantidadeEtiquetas,1,LIMIT_COPIES,true);
  const firstValue=(...values)=>values.map(v=>String(v??'').trim()).find(Boolean)||'';
  const sap=firstValue(i.CodigoSAP,i.codigoSAP,i.Título,i.Titulo,i.Title);
  const pn=firstValue(i.Codigo_Fornecedor,i.CODIGO_FORNECEDOR,i.CodigoFornecedor,i.PartNumber,i.PN);
@@ -10100,8 +10185,14 @@ function fillUUIDs(row){row.copyIds=Array.isArray(row.copyIds)?row.copyIds:[];wh
 function totalCopies(){return queue.reduce((n,r)=>n+r.copies,0)}
 function appendRows(rows,replace=false){
  const base=replace?[]:queue;
+ if(rows.some(row=>!row.Descricao.trim()||row.Descricao.length>10000||row.CodigoSAP.length>500))throw Error('Confira descrição e código.');
  if(base.length+rows.length>LIMIT_ROWS)throw Error(`Máximo ${LIMIT_ROWS} registros na fila.`);
  const total=rows.reduce((n,r)=>n+r.copies,replace?0:totalCopies());if(total>LIMIT_COPIES)throw Error(`Máximo ${LIMIT_COPIES} unidades por lote.`);
+ const identifiers=new Set(base.map(row=>row.rowId));
+ for(const row of rows){
+  if(identifiers.has(row.rowId))row.rowId=newUid();
+  identifiers.add(row.rowId);
+ }
  const seen=new Set(base.flatMap(r=>r.copyIds));for(const r of rows){fillUUIDs(r);r.copyIds=r.copyIds.map(old=>{let id=old;while(seen.has(id))id=newUid();seen.add(id);return id;});}queue=base.concat(rows);updateQueue();refresh();
 }
 function queueOptions(current){
@@ -10132,7 +10223,7 @@ $('v6-queue-body').addEventListener('change',e=>{
  const el=e.target,tr=el.closest('tr[data-row-id]');if(!tr)return;const row=queue.find(r=>r.rowId===tr.dataset.rowId);if(!row)return;
  const key=el.dataset.edit;
  if(key==='model'){row.model=el.value;if(row.model==='redel'){row.kind='placa';row.Semana=weekOf(row.Semana)||currentWeek();platePaper()}else if(['classic','serra','simple','shelf'].includes(row.model))row.kind='etiqueta';row.w=MODEL[row.model][1];row.h=MODEL[row.model][2];}
- else if(key==='copies'){const n=Math.floor(nums(el.value,0));if(n<1||n>LIMIT_COPIES||totalCopies()-row.copies+n>LIMIT_COPIES){notify('Quantidade inválida ou limite total de 500 unidades.',true);updateQueue();return;}row.copies=n;fillUUIDs(row);}
+ else if(key==='copies'){const n=Number(el.value);if(!Number.isInteger(n)||n<1||n>LIMIT_COPIES||totalCopies()-row.copies+n>LIMIT_COPIES){notify('Quantidade inválida ou limite total de 500 unidades.',true);updateQueue();return;}row.copies=n;fillUUIDs(row);}
  else if(key==='w'||key==='h'){const n=nums(el.value,0);if(n<20||n>420){notify('Dimensões permitidas: 20 a 420 mm. Para 30 × 20 mm, confira o alerta de legibilidade.',true);updateQueue();return;}row[key]=n;}
  updateQueue();refresh();
 });
@@ -10151,7 +10242,7 @@ $('v6-kind').addEventListener('change',()=>{const kind=$('v6-kind').value;$('v6-
 $('v6-new-model').addEventListener('change',syncModelHelp);
 $('v6-default-model').addEventListener('change',()=>{$('v6-new-model').value=$('v6-default-model').value;syncModelHelp();});
 $('v6-add').addEventListener('click',()=>{
- try{if($('v6-new-model').value==='redel')return addPlate(Number($('v6-qty').value));const code=$('v6-code').value.trim(),desc=$('v6-desc').value.trim(),copies=Math.floor(nums($('v6-qty').value,0));
+ try{if($('v6-new-model').value==='redel')return addPlate(Number($('v6-qty').value));const code=$('v6-code').value.trim(),desc=$('v6-desc').value.trim(),copies=numeric($('v6-qty').value,1,500,true);
   if(!code||!desc)throw Error('Informe código e descrição.');if(copies<1||copies>LIMIT_COPIES)throw Error('Cópias entre 1 e 500.');
   const kind=$('v6-kind').value;
   const model=kind==='placa-fdm'?'safety':kind==='placa-material'?'spec':kind==='placa-aviso'?'blueprint':kind==='placa-endereco'?'address':$('v6-new-model').value;
@@ -10160,10 +10251,12 @@ $('v6-add').addEventListener('click',()=>{
  }catch(e){notify(e.message,true)}
 });
 $('v6-sequence').addEventListener('click',()=>{
- try{const a=Math.trunc(nums($('v6-series-start').value,NaN)),b=Math.trunc(nums($('v6-series-end').value,NaN)),step=Math.trunc(nums($('v6-series-step').value,NaN)),digits=Math.trunc(nums($('v6-series-digits').value,3));
+ try{
+ const readSeries=id=>numeric($('v6-series-'+id).value,0,Number.MAX_SAFE_INTEGER,true);
+ const a=readSeries('start'),b=readSeries('end'),step=readSeries('step'),digits=readSeries('digits');
  if(!Number.isFinite(a)||!Number.isFinite(b)||!Number.isInteger(step)||step<1||b<a||digits<1||digits>10)throw Error('Intervalo do sequenciador inválido.');
  const count=Math.floor((b-a)/step)+1;if(count>LIMIT_ROWS-queue.length||count>LIMIT_COPIES-totalCopies())throw Error('A sequência ultrapassa o limite de 500 unidades.');
- const rows=[];for(let i=a;i<=b;i+=step){const code=$('v6-series-prefix').value+i.toString().padStart(digits,'0');rows.push(makeRow({CodigoSAP:code,Descricao:$('v6-series-desc').value,QuantidadeEtiquetas:1,OrigemManual:true},$('v6-new-model').value,$('v6-kind').value));}
+ const rows=[];for(let offset=0;offset<count;offset++){const i=a+offset*step;const code=$('v6-series-prefix').value+i.toString().padStart(digits,'0');rows.push(makeRow({CodigoSAP:code,Descricao:$('v6-series-desc').value,QuantidadeEtiquetas:1,OrigemManual:true},$('v6-new-model').value,$('v6-kind').value));}
  appendRows(rows);notify(`${rows.length} endereços sequenciais adicionados.`);
  }catch(e){notify(e.message,true)}
 });
@@ -10172,32 +10265,61 @@ $('v6-import-csv').addEventListener('click',()=>$('v6-files').click());
 const dropzone=$('v6-import-csv');dropzone.title='Importe um ou mais arquivos CSV separados por ponto e vírgula; também aceita arrastar arquivos';
 dropzone.addEventListener('dragover',e=>{e.preventDefault();dropzone.classList.add('vfinal-dragover')});
 dropzone.addEventListener('dragleave',()=>dropzone.classList.remove('vfinal-dragover'));
-dropzone.addEventListener('drop',async e=>{e.preventDefault();dropzone.classList.remove('vfinal-dragover');try{const files=[...e.dataTransfer.files].filter(f=>/\.csv$/i.test(f.name));if(!files.length)throw Error('Solte um arquivo .csv.');const rows=[];for(const file of files){if(file.size>8e6)throw Error('CSV muito grande: '+file.name);const vals=original.parseCsv(await file.text());rows.push(...vals.filter(i=>i.ID||i.CodigoSAP).map(i=>makeRow(i,$('v6-default-model').value,'etiqueta')));}appendRows(rows);notify(`${rows.length} itens importados.`);}catch(err){notify('Falha na importação: '+err.message,true);}});
-$('v6-files').addEventListener('change',async e=>{
- try{const fileList=Array.from(e.target.files);const rows=[];for(const file of fileList){if(file.size>8e6)throw Error('CSV muito grande: '+file.name);const parsed=original.parseCsv(await file.text());rows.push(...parsed.filter(i=>i.ID||i.CodigoSAP).map(i=>makeRow(i,$('v6-default-model').value,'etiqueta')));}
- if(!rows.length)throw Error('Nenhuma linha válida nos CSVs.');appendRows(rows);notify(`${rows.length} materiais de ${fileList.length} arquivo(s) adicionados.`);
- }catch(error){notify('Erro CSV: '+error.message,true)}finally{e.target.value='';}
+let csvBusy=false;
+async function importCsv(files){
+ if(csvBusy)return;
+ csvBusy=true;
+ try{
+  const start=revision,model=$('v6-default-model').value,rows=[];
+  if(!files.length||files.length>30||files.reduce((size,f)=>size+f.size,0)>8000000)throw Error('Escolha até 30 CSVs, total de 8 MB.');
+  for(const file of files){
+   const values=original.parseCsv(await file.text());
+   if(rows.length+values.length>LIMIT_ROWS)throw Error('Limite de 500 registros.');
+   for(const value of values)rows.push(makeRow(value,model,model==='redel'?'placa':'etiqueta'));
+  }
+  if(start!==revision)throw Error('A fila mudou durante a leitura. Repita a importação.');
+  appendRows(rows);
+  if(model==='redel')platePaper();
+  notify(rows.length+' materiais importados.');
+ }catch(error){notify('CSV: '+error.message,true)}
+ finally{csvBusy=false}
+}
+dropzone.addEventListener('drop',e=>{
+ e.preventDefault();dropzone.classList.remove('vfinal-dragover');
+ importCsv([...e.dataTransfer.files].filter(f=>/\.csv$/i.test(f.name)));
 });
+for(const id of ['v6-files','arquivo']){
+ $(id).addEventListener('change',e=>{
+  const files=Array.from(e.target.files);e.target.value='';
+  if(files.length)importCsv(files);
+ },true);
+}
 function project(){return {schema:'NEXO-STUDIO-ENTERPRISE-V6',version:6,exportedAt:new Date().toISOString(),queue,settings,blueprint,station}}
 $('v6-project-open').addEventListener('click',()=>$('v6-project-file').click());
 const saveProjectBtn=document.createElement('button');saveProjectBtn.id='vfinal-save-project';saveProjectBtn.type='button';saveProjectBtn.textContent='Salvar projeto';saveProjectBtn.title='Salva o lote editável em JSON para abrir depois, sem conexão';
 $('v6-project-open').after(saveProjectBtn);
 saveProjectBtn.addEventListener('click',()=>{if(!queue.length){notify('Adicione algum material antes de salvar.',true);return;}download('NEXO-Projeto.json',JSON.stringify(project(),null,2),'application/json;charset=utf-8');notify('Projeto salvo. Para continuar depois, use Abrir projeto JSON.');});
 $('v6-project-file').addEventListener('change',async e=>{
- try{const file=e.target.files[0];if(!file)return;if(file.size>8e6)throw Error('Projeto muito grande.');const p=JSON.parse(await file.text());if(p.schema!=='NEXO-STUDIO-ENTERPRISE-V6'||!Array.isArray(p.queue))throw Error('Projeto NEXO v6 inválido.');if(!confirm('Adicionar os registros do projeto à fila atual?'))return;
-  const rows=p.queue.map(raw=>{const row=makeRow(raw,raw.model,raw.kind);row.w=Math.max(20,Math.min(420,nums(raw.w,row.w)));row.h=Math.max(20,Math.min(420,nums(raw.h,row.h)));row.rowId=newUid();row.copies=Math.max(1,Math.min(500,nums(raw.copies,1)));row.copyIds=Array.isArray(raw.copyIds)?[...new Set(raw.copyIds.filter(u=>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(u)))].slice(0,row.copies):[];fillUUIDs(row);row.createdAt=String(raw.createdAt||new Date().toISOString());return row;});appendRows(rows);notify('Projeto importado sem substituir a fila atual.');
+ try{const file=e.target.files[0];if(!file)return;if(file.size>8e6)throw Error('Projeto muito grande.');const p=NexoInput.parse(await file.text());if(p.schema!=='NEXO-STUDIO-ENTERPRISE-V6'||!Array.isArray(p.queue))throw Error('Projeto NEXO v6 inválido.');if(!confirm('Adicionar os registros do projeto à fila atual?'))return;
+  const clean=cleanSnapshot({rows:p.queue,paper:{...settings},blocks:{...blueprint}});
+  for(const row of clean.rows)row.rowId=newUid();
+  appendRows(clean.rows);
+  notify('Projeto adicionado à fila.');
  }catch(err){notify(err.message,true)}finally{e.target.value='';}
 });
 const download=original.download;
 function auditRows(){queue.forEach(fillUUIDs);const hdr=['GUID','CODIGO','DESCRICAO','MODELO','LARGURA_MM','ALTURA_MM','ESTACAO','OPERADOR','GERADO_EM','TIPO'];const rows=[hdr];for(const row of queue)for(const uid of row.copyIds)rows.push([uid,row.CodigoSAP,row.Descricao,row.model,row.w,row.h,stationLabel(),station.operator,row.createdAt,row.kind]);return rows;}
-function csvRows(rows){return '\uFEFF'+rows.map(r=>r.map(s=>'"'+String(s??'').replace(/"/g,'""')+'"').join(';')).join('\r\n')}
+function csvRows(rows){return '\uFEFF'+rows.map(r=>r.map(NexoInput.cell).join(';')).join('\r\n')}
 $('v6-audit-csv').addEventListener('click',()=>download('NEXO-auditoria-GUIDs.csv',csvRows(auditRows()),'text/csv;charset=utf-8'));
 $('v6-zip').addEventListener('click',async()=>{
+ const button=$('v6-zip');
+ if(button.disabled)return;
+ button.disabled=true;
  try{if(!queue.length)throw Error('Fila vazia.');if(typeof JSZip!=='function')throw Error('JSZip embutido indisponível.');const zip=new JSZip();zip.file('auditoria.csv',csvRows(auditRows()));zip.file('projeto-nexo-v6.json',JSON.stringify(project(),null,2));
  const report=`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório NEXO Studio</title><style>body{font-family:Arial;margin:30px}th,td{border:1px solid #aaa;padding:6px}table{border-collapse:collapse;width:100%}</style><h1>Relatório de produção</h1><p>Gerado ${esc(new Date().toLocaleString('pt-BR'))} · ${queue.length} registros · ${totalCopies()} unidades · ${esc(stationLabel())}</p><table><thead><tr><th>Código</th><th>Modelo</th><th>Cópias</th><th>Dimensões</th></tr></thead><tbody>${queue.map(r=>`<tr><td>${esc(r.CodigoSAP)}</td><td>${esc(MODEL[r.model][0])}</td><td>${r.copies}</td><td>${r.w}×${r.h} mm</td></tr>`).join('')}</tbody></table><p>Creator: Antonio</p></html>`;
  zip.file('relatorio.html',report);
  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});download('NEXO-Enterprise-Lote.zip',blob,'application/zip');notify('ZIP offline preparado com CSV, JSON e relatório HTML.');
- }catch(err){notify(err.message,true)}
+ }catch(err){notify(err.message,true)}finally{button.disabled=false}
 });
 for(const [id,key] of [['v6-default-model','model'],['v6-status','status'],['v6-direction','direction']])$(id).addEventListener('change',()=>{if(key==='status'||key==='direction')settings[key]=$(id).value;refresh()});
 for(const el of document.querySelectorAll('#v6-blueprint [data-block]'))el.addEventListener('change',()=>{blueprint[el.dataset.block]=el.checked;refresh()});
@@ -10206,7 +10328,8 @@ for(const id of ['v6-output','v6-paper','v6-margin','v6-gap','v6-rotate','v6-cro
 paperSettings();
 const CODE128="212222|222122|222221|121223|121322|131222|122213|122312|132212|221213|221312|231212|112232|122132|122231|113222|123122|123221|223211|221132|221231|213212|223112|312131|311222|321122|321221|312212|322112|322211|212123|212321|232121|111323|131123|131321|112313|132113|132311|211313|231113|231311|112133|112331|132131|113123|113321|133121|313121|211331|231131|213113|213311|213131|311123|311321|331121|312113|312311|332111|314111|221411|431111|111224|111422|121124|121421|141122|141221|112214|112412|122114|122411|142112|142211|241211|221114|413111|241112|134111|111242|121142|121241|114212|124112|124211|411212|421112|421211|212141|214121|412121|111143|111341|131141|114113|114311|411113|411311|113141|114131|311141|411131|211412|211214|211232|2331112".split('|');
 function barcode128(value){
- const source=String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'?').slice(0,90);
+ const source=String(value??'');
+ if(!/^[\x20-\x7e]{1,120}$/.test(source))throw Error('Código 128 exige de 1 a 120 caracteres ASCII imprimíveis.');
  const codes=[104];for(const ch of source)codes.push(ch.charCodeAt(0)-32);
  let checksum=104;for(let i=1;i<codes.length;i++)checksum+=codes[i]*i;
  codes.push(checksum%103,106);
@@ -10262,7 +10385,8 @@ function contentFor(u,qr,barcode){
 async function createUnit(u,link){
  let qr='',modules=0,qrError='';
  if(u.model==='classic'){try{const svg=original.qrSvg(link);modules=nums(svg.dataset.qrModules,0);qr=svg.outerHTML;}catch(e){qrError=String(e?.message||e);warnings.push(`${u.CodigoSAP}: ${qrError.replace(/^QR_CAPACITY:\s*/,'').replace(/^QR_ERROR:\s*/,'')}`);}}
- const barcode=barcode128(u.CodigoSAP);u.qrModules=modules;u.barModules=barcode.modules;
+ const needsBar=u.model==='asset'||(u.model==='blueprint'&&blueprint.barcode);
+ const barcode=needsBar?barcode128(u.CodigoSAP):{svg:'',modules:0};u.qrModules=modules;u.barModules=barcode.modules;
  const qrMm=u.model==='classic'?Math.min(25,u.w*.28,u.h*.27,Math.max(18,modules*.34)):0;
  const unit=document.createElement('article');unit.className='label v6-unit';
  unit.dataset.uuid=u.uid;unit.dataset.materialId=u.ID;unit.dataset.codigoSap=u.CodigoSAP;unit.dataset.qrModules=modules;
@@ -10428,7 +10552,7 @@ function showSheets(){
  if(mono)scroller.style.filter='grayscale(1) contrast(3)';
 }
 function fitBinary(card){
- if(!settings.autoFit)return 0;
+ if(!settings.autoFit)return Array.from(card.querySelectorAll('.v6-autofit')).filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).length;
  let failures=0;
  for(const field of card.querySelectorAll('.v6-autofit')){
   if(!field.clientWidth||!field.clientHeight)continue;
@@ -10533,7 +10657,7 @@ async function render(){
 let refreshTimer=0;
 function refresh(){if(draftReady)HUD.measure();++revision;draftSave();clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{refreshTimer=0;render().catch(e=>notify(e.message,true))},45)}
 function makePrintDocument(){
- if(printLock)return;
+ if(printLock){notify('Uma impressão está em andamento.',true);return}
  const plates=queue.filter(row=>row.model==='redel');
  if(plates.length&&(settings.output!=='sheet'||PAPERS[settings.paper][0]<PAPERS[settings.paper][1]))throw Error('Escolha Folha em paisagem para imprimir a placa de programação.');
  const missing=plates.find(r=>!r.OrdemManutencao.trim()||!weekOf(r.Semana));
@@ -10547,10 +10671,15 @@ function makePrintDocument(){
  const {record,fresh}=getManifestForPrint();
  const [w,h]=settings.output==='sheet'?PAPERS[settings.paper]:[pages[0].W,pages[0].H];
  const iframe=document.createElement('iframe');iframe.title='NEXO | Impressão industrial';iframe.style.cssText=`position:fixed;width:${Math.max(800,Math.ceil(w*96/25.4))}px;height:${Math.max(800,Math.ceil(h*96/25.4))}px;left:-100000px;top:0;border:0;opacity:0;pointer-events:none`;document.body.append(iframe);
+ try{
  const doc=iframe.contentDocument;
  const core=$('nexo-styles')?.textContent||'';
  const extra=`@page{size:${mm(w)} ${mm(h)};margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{font-family:Arial!important} .print-sheet{display:block!important;width:var(--print-w)!important;height:var(--print-h)!important;position:relative!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important;box-shadow:none!important} .print-sheet:last-child{break-after:auto!important;page-break-after:auto!important}.print-sheet .label.v6-unit{margin:0!important;box-shadow:none!important} .v6-paper-name{display:none!important} .v6-roll .v6-unit{filter:grayscale(1) contrast(4)}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`;
- doc.open();doc.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>NEXO Enterprise · Impressão</title><style>${core}</style><style>${extra}</style></head><body></body></html>`);doc.close();
+ doc.documentElement.lang='pt-BR';
+ doc.title='NEXO • Impressão';
+ const style=doc.createElement('style');
+ style.textContent=core+'\n'+extra+'\n.print-sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}.v6-roll .label{color:#000!important;background:white!important}';
+ doc.head.append(style);
  for(let i=0;i<pages.length;i++){const node=physicalPage(pages[i],i,pages.length,true);node.style.setProperty('--print-w',mm(pages[i].W));node.style.setProperty('--print-h',mm(pages[i].H));doc.body.append(node);
   const cards=node.querySelectorAll('.v6-unit');
   pages[i].items.forEach(({u},j)=>{const card=cards[j];if(u.model==='redel')return;if(u.model==='serra')card.innerHTML=manifestLabel(u,record.ot,record.date);else{card.classList.add('nx-tracked');const mark=doc.createElement('div');mark.className='nx-stamp';mark.textContent=record.ot+' · Vol. '+u.volume+'/'+u.copies;card.append(mark)}});
@@ -10558,18 +10687,44 @@ function makePrintDocument(){
  if(fresh&&directory){const target=directory;(async()=>{const file=await target.getFileHandle(record.ot+'.txt',{create:true});const writer=await file.createWritable();await writer.write(JSON.stringify(record,null,2));await writer.close()})().catch(()=>notify('OT salva no navegador. A cópia adicional na pasta falhou.',true))}
  foundOT=record.ot;printLock=true;refresh();
  // Os tamanhos medidos na prévia são clonados; no iframe completo em mm, validar novamente antes de imprimir.
- const validatePrintFit=()=>{let failures=0;for(const unit of doc.querySelectorAll('.v6-unit'))failures+=fitBinary(unit);if(failures)notify(`${failures} código(s)/campo(s) exigem revisão de legibilidade no papel.`,true);};
- const release=()=>setTimeout(()=>iframe.remove(),2500);
- iframe.contentWindow.addEventListener('afterprint',release,{once:true});
- let started=false;const run=()=>{if(started)return;started=true;try{iframe.contentWindow.focus();document.dispatchEvent(new CustomEvent('nexo:printed',{detail:{count:record.project.rows.reduce((n,r)=>n+r.copies,0),size:w+' × '+h+' mm'}}));iframe.contentWindow.print()}catch(e){release();notify('Falha ao abrir impressão: '+e.message,true)}finally{setTimeout(()=>{printLock=false},500)}};
- Promise.race([new Promise(done=>setTimeout(done,2000)),Promise.all(Array.from(doc.images).map(img=>img.complete?Promise.resolve():new Promise(done=>{img.onload=done;img.onerror=done}))) ]).then(()=>{requestAnimationFrame(()=>{validatePrintFit();setTimeout(run,250);});});
- notify(`Manifesto ${record.ot} · ${pages.length} página(s) · ${units.length} unidades. Selecione a impressora e escala 100%, sem margens adicionais.`);
+ const release=()=>{if(iframe.isConnected){iframe.remove();printLock=false}};
+ const abort=reason=>{release();notify(reason,true)};
+ const ready=Array.from(doc.images,img=>img.decode());
+ let deadline;
+ const limit=new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('Tempo esgotado ao carregar arte.')),15000)});
+ Promise.race([Promise.all(ready),limit]).then(async()=>{
+  clearTimeout(deadline);
+  await doc.fonts.ready;
+  let failures=0;
+  for(const unit of doc.querySelectorAll('.v6-unit'))failures+=fitBinary(unit);
+  for(const cell of doc.querySelectorAll('.nx-cell b')){
+   if(cell.scrollWidth>cell.clientWidth+1||cell.scrollHeight>cell.clientHeight+1)failures++;
+  }
+  if(failures)return abort('Revise os campos que excedem a área de impressão.');
+  if(!iframe.isConnected)return release();
+  const cleanup=setTimeout(release,300000);
+  iframe.contentWindow.addEventListener('afterprint',()=>{
+   clearTimeout(cleanup);
+   setTimeout(release,500);
+  },{once:true});
+  iframe.contentWindow.focus();
+  document.dispatchEvent(new CustomEvent('nexo:printed',{detail:{count:record.project.rows.reduce((n,r)=>n+r.copies,0),size:w+' × '+h+' mm'}}));
+  iframe.contentWindow.print();
+ }).catch(error=>{
+  clearTimeout(deadline);
+  abort('Impressão interrompida. '+error.message);
+ });
+ notify(`Manifesto ${record.ot} · ${pages.length} página(s) · ${units.length} unidades. Selecione a impressora e escala 100%, sem margens adicionais.`); 
+ }catch(error){
+  iframe.remove();printLock=false;throw error;
+ }
 }
 $('v6-print').addEventListener('click',()=>{try{makePrintDocument()}catch(e){notify(e.message,true)}});
 // Substitui a impressão antiga, sem retirar a biblioteca ou o parser originais.
 $('imprimir').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();try{makePrintDocument()}catch(err){notify(err.message,true)}},true);
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.metaKey&&e.key.toLowerCase()==='p'){e.preventDefault();try{makePrintDocument()}catch(err){notify(err.message,true)}}
+ if(e.repeat&&(e.key==='Enter'||e.key.toLowerCase()==='p')){if(e.ctrlKey)e.preventDefault();return}
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();try{makePrintDocument()}catch(err){notify(err.message,true)}}
  if(e.ctrlKey&&e.key==='Enter'&&!document.querySelector('dialog[open]')&&v63Wizard.hidden){e.preventDefault();$('v6-add').click()}
 },true);
 // Expedição: o manifesto congela os dados por OT. Cada volume mantém seu grupo logístico.
@@ -10582,12 +10737,17 @@ const shipFields={
 };
 const defaults={motion:'system',compact:false,fullPlate:true,remember:true,sampleCount:3};
 let prefs={...defaults};
-try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch{}
+try{
+ const saved=NexoInput.parse(localStorage.getItem(PREF_KEY)||'{}');
+ for(const key of ['compact','fullPlate','remember'])if(typeof saved[key]==='boolean')prefs[key]=saved[key];
+ if(saved.motion==='off')prefs.motion='off';
+ if(Number.isInteger(saved.sampleCount)&&saved.sampleCount>=1&&saved.sampleCount<=50)prefs.sampleCount=saved.sampleCount;
+}catch{notify('Preferências inválidas. Padrões aplicados.',true)}
 let directory=null,reprint=null,reprintSignature='',printLock=false,foundOT='',draftReady=false,draftWarning=false;
 function ensure(ok,msg){if(!ok)throw Error(msg)}
 function numeric(value,min,max,integer=false){const n=Number(value);ensure((typeof value==='number'||typeof value==='string'&&value.trim())&&Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n)),'Valor inválido. Intervalo '+min+' a '+max+'.');return n}
 function shipmentFields(src){const out={};for(const key of Object.keys(shipFields))out[key]=String(src[key]??'').trim();return out}
-function areaName(area){return ({1:'SERRA NORTE',5:'SERRA SUL'})[area]||'IDENTIFICAÇÃO DE MATERIAL'}
+function areaName(area){return String(area)==='1'?'SERRA NORTE':String(area)==='5'?'SERRA SUL':'IDENTIFICAÇÃO DE MATERIAL'}
 function localDay(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('')}
 function snapshot(){return {rows:queue.map(r=>({...r,groups:r.groups||[],copyIds:[...r.copyIds]})),paper:{...settings},blocks:{...blueprint},operator:station.operator||'',station:stationLabel(),fullPlate:prefs.fullPlate}}
 function signature(p){return JSON.stringify([p.rows.map(r=>[r.ID,r.ID_AREA,r.CodigoSAP,r.Descricao,r.TipoCodigo,r.TituloManual,r.OrigemManual,...Object.keys(shipFields).map(k=>r[k]||''),r.model,r.kind,r.copies,r.w,r.h,r.Semana]),Object.keys(settings).map(k=>p.paper[k]),Object.keys(blueprint).map(k=>p.blocks[k]),p.fullPlate])}
@@ -10596,6 +10756,10 @@ function cleanSnapshot(raw){
  const rows=raw.rows.map(r=>{
   ensure(r&&Object.hasOwn(MODEL,r.model),'Modelo desconhecido no arquivo.');
   ensure(typeof r.Descricao==='string'&&r.Descricao.trim()&&r.Descricao.length<=10000,'Descrição inválida.');
+  for(const key of ['ID','CodigoSAP','CodigoFornecedor','OrdemManutencao','Pedido','Localizacao','Planejadores','ID_AREA']){
+   ensure(r[key]==null||typeof r[key]==='string'||typeof r[key]==='number','Campo inválido no projeto: '+key);
+  }
+  ensure(r.Semana==null||r.model!=='redel'||weekOf(r.Semana),'Semana inválida.');
   const t=makeRow(r,r.model,String(r.kind||'etiqueta'));
   t.copies=numeric(r.copies,1,LIMIT_COPIES,true);t.w=numeric(r.w,20,420);t.h=numeric(r.h,20,420);
   t.rowId=/^[\w-]{1,90}$/.test(r.rowId||'')?r.rowId:newUid();
@@ -10611,8 +10775,8 @@ function cleanSnapshot(raw){
  return {rows,paper,blocks,operator:String(raw.operator||'').slice(0,100),station:String(raw.station||'').slice(0,100),fullPlate:raw.fullPlate!==false};
 }
 function cleanManifest(m){ensure(m?.schema==='NEXO/manifesto-1'&&typeof m.ot==='string'&&/^(?:[0-9]{8}|OT-[0-9]{8}-[A-F0-9]{14})$/.test(m.ot)&&Number.isFinite(Date.parse(m.date)),'Arquivo de manifesto inválido.');return {schema:m.schema,ot:m.ot,date:new Date(m.date).toISOString(),project:cleanSnapshot(m.project)}}
-function readManifest(id){const text=localStorage.getItem(MF_PREFIX+id);ensure(text,'Manifesto não localizado neste navegador.');return cleanManifest(JSON.parse(text))}
-function persistManifest(m){const key=MF_PREFIX+m.ot;const existing=localStorage.getItem(key);if(existing){ensure(JSON.stringify(cleanManifest(JSON.parse(existing)))===JSON.stringify(m),'Já existe uma versão diferente desta OT.');return}localStorage.setItem(key,JSON.stringify(m))}
+function readManifest(id){const text=localStorage.getItem(MF_PREFIX+id);ensure(text,'Manifesto não localizado neste navegador.');return cleanManifest(NexoInput.parse(text))}
+function persistManifest(m){const key=MF_PREFIX+m.ot;const existing=localStorage.getItem(key);if(existing){ensure(JSON.stringify(cleanManifest(NexoInput.parse(existing)))===JSON.stringify(m),'Já existe uma versão diferente desta OT.');return}localStorage.setItem(key,JSON.stringify(m))}
 // Reserva da fila em memória. A emissão confirma essa mesma identificação no histórico.
 let pendingOT=null,pendingSignature='';
 function nextOTNumber(){
@@ -10679,7 +10843,19 @@ desk.innerHTML='<header><h2>Central de expedição</h2><button data-close aria-l
 document.body.append(desk);
 const ds=sel=>desk.querySelector(sel);
 const msg=t=>{ds('[role=status]').textContent=t};
-function rowsInArchive(){return Object.keys(localStorage).filter(k=>k.startsWith(MF_PREFIX)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.date.localeCompare(a.date))}
+function rowsInArchive(){
+ const list=[];let invalid=0;
+ for(const key of Object.keys(localStorage)){
+  if(!key.startsWith(MF_PREFIX))continue;
+  try{
+   const record=readManifest(key.slice(MF_PREFIX.length));
+   ensure(MF_PREFIX+record.ot===key,'OT incorreta');
+   list.push(record);
+  }catch{invalid++}
+ }
+ if(invalid)msg(invalid+' arquivo(s) inválido(s) ignorados no histórico.');
+ return list.sort((a,b)=>b.date.localeCompare(a.date))
+}
 function configureDesk(){for(const k of ['compact','fullPlate','remember'])ds('[name='+k+']').checked=!!prefs[k];ds('[name=motion]').checked=prefs.motion==='off';ds('[name=sampleCount]').value=prefs.sampleCount;
  ds('[data-folder]').hidden=typeof window.showDirectoryPicker!=='function';ds('[data-unlink]').disabled=!directory;ds('[data-path]').textContent=directory?'Cópia adicional em '+directory.name:'Histórico salvo neste navegador. Baixe o TXT para compartilhar.';ds('[data-draft]').disabled=!storage.get(DRAFT_KEY)}
 const otValue=document.createElement('input');
@@ -10735,7 +10911,7 @@ desk.addEventListener('click',guarded(async e=>{
  if(b.hasAttribute('data-download')){const m=readManifest(foundOT);download(m.ot+'.txt',JSON.stringify(m,null,2),'text/plain;charset=utf-8')}
  if(b.hasAttribute('data-import'))ds('[type=file]').click();
  if(b.hasAttribute('data-reprint')){const m=readManifest(foundOT);if(restoreProject(m.project,m)){desk.close();notify('Reimpressão de '+m.ot+'. Alterações no conteúdo geram uma nova OT.');}}
- if(b.hasAttribute('data-draft')){const p=cleanSnapshot(JSON.parse(localStorage.getItem(DRAFT_KEY)));if(restoreProject(p)){desk.close();notify('Rascunho recuperado.')}}
+ if(b.hasAttribute('data-draft')){const p=cleanSnapshot(NexoInput.parse(localStorage.getItem(DRAFT_KEY)));if(restoreProject(p)){desk.close();notify('Rascunho recuperado.')}}
  if(b.hasAttribute('data-folder')){let root=await window.showDirectoryPicker({mode:'readwrite',startIn:'desktop'});if(/^(desktop|área de trabalho)$/i.test(root.name))root=await root.getDirectoryHandle('sistema_etiquetas',{create:true});directory=root.name==='gerar_OT'?root:await root.getDirectoryHandle('gerar_OT',{create:true});configureDesk()}
  if(b.hasAttribute('data-unlink')){directory=null;configureDesk()}
  if(b.hasAttribute('data-sample')){const names=['Isolador elétrico 34 kV','Alça preformada 675 mm','Terminal contrátil 35 kV','Rolamento de esfera'];const rows=Array.from({length:numeric(prefs.sampleCount,1,50,true)},(_,i)=>makeRow({ID:'TESTE-'+newUid().slice(0,8),CodigoSAP:'T-'+newUid().slice(0,6),Descricao:names[i%names.length],ID_AREA:i%2?5:1,OrdemManutencao:'OM-'+(101+i),Pedido:'45000'+(10+i),Classificacao:i%2?'INVESTIMENTO':'CUSTEIO',Localizacao:'GP02-A'+(i+1)},'serra'));appendRows(rows);setTab('queue');desk.close();notify(rows.length+' materiais de teste adicionados.')}
@@ -10758,8 +10934,8 @@ function importMany(list){
  foundOT=lots.at(-1)?.ot||'';ds('[type=search]').value='';renderArchive();msg(added.length+' OT(s) adicionada(s) ao histórico.');
 }
 ds('[data-backup]').onclick=guarded(()=>download('NEXO-historico-'+localDay(new Date())+'.json',JSON.stringify({schema:'NEXO/historico-1',lots:rowsInArchive()},null,2),'application/json'));
-ds('[data-previous]').onclick=guarded(()=>{const raw=localStorage.getItem('cktr.manifestos.v2');ensure(raw,'Nenhuma base CKTR anterior neste navegador.');importMany(JSON.parse(raw).lots)});
-ds('[type=file]').onchange=guarded(async e=>{const f=e.target.files[0];if(!f)return;try{ensure(f.size<=16e6,'Arquivo acima de 16 MB.');const data=JSON.parse(await f.text());importMany(['NEXO/historico-1','CKTR/base-2'].includes(data.schema)?data.lots:[data])}finally{e.target.value=''}});
+ds('[data-previous]').onclick=guarded(()=>{const raw=localStorage.getItem('cktr.manifestos.v2');ensure(raw,'Nenhuma base CKTR anterior neste navegador.');importMany(NexoInput.parse(raw).lots)});
+ds('[type=file]').onchange=guarded(async e=>{const f=e.target.files[0];if(!f)return;try{ensure(f.size<=16e6,'Arquivo acima de 16 MB.');const data=NexoInput.parse(await f.text());importMany(['NEXO/historico-1','CKTR/base-2'].includes(data.schema)?data.lots:[data])}finally{e.target.value=''}});
 document.addEventListener('keydown',guarded(e=>{if(e.repeat||desk.open||document.querySelector('dialog[open]')||!v63Wizard.hidden)return;if(e.altKey&&e.key.toLowerCase()==='m'){e.preventDefault();openArchive()}}));
 applyPrefs();
 
@@ -10816,7 +10992,7 @@ function restoreTabQueue(){
  let saved;
  try{saved=sessionStorage.getItem(SESSION_KEY)}catch{return}
  if(!saved)return;
- try{restoreProject(cleanSnapshot(JSON.parse(saved)));receipt('Fila recuperada nesta guia · '+queue.length+' registro(s).')}
+ try{restoreProject(cleanSnapshot(NexoInput.parse(saved)));receipt('Fila recuperada nesta guia · '+queue.length+' registro(s).')}
  catch{receipt('Não foi possível recuperar a fila desta guia. Confira o projeto salvo.',true)}
 }
 function parseBatch(raw){
@@ -10824,16 +11000,19 @@ function parseBatch(raw){
  // URLSearchParams já remove a primeira camada de codificação.
  if(/^%(?:7B|5B)/i.test(data))data=decodeURIComponent(data);
  let payload;
- try{payload=JSON.parse(data)}catch{throw Error('Pacote incompleto. Reenvie o lote pelo Power Apps.')}
+ try{payload=NexoInput.parse(data)}catch{throw Error('Pacote incompleto. Reenvie o lote pelo Power Apps.')}
  const values=Array.isArray(payload)?payload:payload?.itens??payload?.Itens;
  ensure(Array.isArray(values)&&values.length,'O lote chegou vazio. Confira a seleção e reenvie.');
  ensure(values.length<=LIMIT_ROWS,'Divida o lote em menos materiais.');
   const plate=String(payload.modo||'').toUpperCase()==='PLACA';
   const rows=values.map((o,index)=>{
    ensure(o && typeof o==='object' && !Array.isArray(o),'Registro inválido na posição '+(index+1)+'.');
-   const qty=Number(o.q??o.QuantidadeEtiquetas??o.QUANTIDADE??1);
+   const qty=numeric(o.q??o.QuantidadeEtiquetas??o.QUANTIDADE??1,1,100,true);
+   for(const k of ['i','c','d','a','t','om','ped','cls','l','p']){
+    ensure(o[k]==null||['string','number'].includes(typeof o[k]),'Campo inválido: '+k);
+   }
    ensure(Number.isInteger(qty)&&qty>=1&&qty<=100,'Quantidade inválida no material '+(index+1)+'.');
-   ensure(o.grupos==null||Array.isArray(o.grupos),'Grupos inválidos no material '+(index+1)+'.');
+   ensure(o.grupos==null||(Array.isArray(o.grupos)&&o.grupos.length<=500&&o.grupos.every(g=>g&&typeof g==='object'&&!Array.isArray(g))),'Grupos inválidos no material '+(index+1)+'.');
    const hide=payload.exibirEndereco===false||o.x===false;
    const pn=o.f??o.CodigoFornecedor??o.Codigo_Fornecedor??(payload.v===4?o.t:'');
    const i=original.normalize({...o,CodigoFornecedor:pn,...(payload.v===4?{t:o.TipoCodigo||'SAP'}:{})});
@@ -10879,6 +11058,7 @@ function offerBatch(reason=''){
  ]);
 }
 function receivePowerApps(){
+ if(location.hash.length+location.search.length>128000){receipt('Link muito longo. Divida o lote.',true);return}
  const raw=new URLSearchParams(location.hash.slice(1)).get('dados')??new URLSearchParams(location.search).get('dados');
  if(raw===null){
   if(!history.state?.nexoReceived&&new URLSearchParams(location.search).get('nexo')==='envio2'){
@@ -10893,11 +11073,6 @@ function receivePowerApps(){
   if(queue.length)offerBatch();else acceptBatch(true);
  }catch(e){pendingBatch=null;receipt(e.message+' A fila anterior foi preservada.',true)}
 }
-// Permite importar a partir do antigo botão CSV, sem substituir a fila.
-$('arquivo').addEventListener('change',async e=>{
- const file=e.target.files[0];if(!file)return;
- try{const values=original.parseCsv(await file.text());appendRows(values.map(i=>makeRow(i,$('v6-default-model').value)));notify(`${values.length} itens importados da planilha.`)}catch(err){notify(err.message,true)}finally{e.target.value=''}
-},true);
 // Adapta os antigos controles para a mesma fila, preservando dados e GUIDs.
 $('manual-gerar').addEventListener('click',e=>{
  e.stopImmediatePropagation();const code=$('manual-codigo').value.trim(),desc=$('manual-descricao').value.trim();if(!code||!desc){notify('Informe código e descrição.',true);return;}
@@ -10929,7 +11104,7 @@ function applyPrinterChoice(choice,paper){
 }
 function openPrinterWizard(){
  let recent={choice:'',paper:'a4p'};
- try{recent=JSON.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null')||recent}catch(e){}
+ try{recent=NexoInput.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null')||recent}catch(e){}
  $('v63-start-paper').value=PAPERS[recent.paper]?recent.paper:'a4p';
  const hasPlates=queue.some(r=>r.model==='redel');
  v63Wizard.querySelector('[data-choice=roll]').disabled=hasPlates;
@@ -10965,7 +11140,7 @@ if(prevTutorial)prevTutorial.innerHTML='<b>Comece pela impressora:</b> Zebra imp
 const step1=document.querySelector('.v61-steps .v61-step:first-child p');
 if(step1)step1.textContent='Primeiro escolha Zebra ou Lexmark. As configurações que não se aplicam à impressora escolhida serão ocultadas.';
 const tip=document.querySelector('[data-go="paper"]');if(tip)tip.textContent='Abrir impressora';
-let recent=null;try{recent=JSON.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null')}catch{}
+let recent=null;try{recent=NexoInput.parse(storage.get('NEXO_PRINTER_LAST_V63')||'null')}catch{}
 if(recent?.choice==='sheet'||recent?.choice==='roll')applyPrinterChoice(recent.choice,PAPERS[recent.paper]?recent.paper:'a4p');
 syncPrinterUi();syncModelHelpSafe();setTab('paper');
 const shortcuts=document.createElement('nav');
@@ -10986,7 +11161,7 @@ const HUD=(()=>{
   return result;
  };
  let cfg={...base};
- try{cfg=validate(JSON.parse(storage.get(key)))}catch{}
+ try{cfg=validate(NexoInput.parse(storage.get(key)))}catch{}
  const drawer=$('ge-settings-drawer'),scroll=drawer.querySelector('.ge-drawer-scroll'),originalSections=[...scroll.children];
  const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
  const button=(label,run)=>{const b=node('button',label,'hu-btn');b.type='button';b.onclick=run;return b};
@@ -11110,7 +11285,7 @@ const HUD=(()=>{
     jobs.get(data.id)?.(data.result);
    };
    timer=setTimeout(()=>stop(true),45000);
-   w.postMessage({source:$('hu-python').textContent})
+   w.postMessage({source:$('nexo-python-source').textContent})
   }catch{stop(true)}finally{if(url)URL.revokeObjectURL(url)}
  }
  function local(rows){
@@ -11239,7 +11414,7 @@ const HUD=(()=>{
   try{
    const f=file.files[0];if(!f)return;
    if(f.size>16000000)throw Error('Arquivo maior que 16 MB.');
-   const obj=JSON.parse(await f.text());
+   const obj=NexoInput.parse(await f.text());
    if(obj?.schema!=='NEXO/HUD1'||!obj.ui)throw Error('Selecione uma cópia NEXO HUD.');
    const options=validate(obj.options);options.python=false;applyUI(obj.ui);
    const project=obj.project?cleanSnapshot(obj.project):null;
@@ -11298,6 +11473,7 @@ updateQueue();receivePowerApps();refresh();openPrinterWizard();
 (()=>{
  const tabs=document.querySelector('.v6-tabs');
  if(!tabs||!window.NexoV6)return;
+ if(location.protocol==='file:')return;
  const link=document.createElement('a');
  link.className='v6-tab v69-tab';
  link.href=new URL('caixa.html',location.href).href;
